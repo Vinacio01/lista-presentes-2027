@@ -7,6 +7,7 @@ function supabaseFalso(mudancas = {}) {
     loja: 'Loja', url: 'https://example.com/' + n, foto: null, reservado_em: null, ...mudancas
   }));
   const tokens = {};
+  const falhas = { perderResposta: false }; // reserva, mas a resposta nao chega
   const inscritos = []; // conexoes de tempo real abertas
 
   // Protocolo do Supabase Realtime: [join_ref, ref, topico, evento, dados]
@@ -41,8 +42,9 @@ function supabaseFalso(mudancas = {}) {
       const item = itens.find(i => i.id === corpo.p_id);
       let json = itens;
       if (pedido.url().includes('/rpc/reservar')) {
-        json = !item.reservado_em;
+        json = !item.reservado_em || tokens[item.id] === corpo.p_token;
         if (json) { item.reservado_em = new Date().toISOString(); tokens[item.id] = corpo.p_token; avisarMudanca(); }
+        if (falhas.perderResposta) { falhas.perderResposta = false; return rota.abort(); }
       } else if (pedido.url().includes('/rpc/desreservar')) {
         json = tokens[item.id] === corpo.p_token;
         if (json) { item.reservado_em = null; delete tokens[item.id]; avisarMudanca(); }
@@ -55,7 +57,7 @@ function supabaseFalso(mudancas = {}) {
     return pagina;
   }
 
-  return { abrir };
+  return { abrir, falhas };
 }
 
 async function reservarPrimeiro(pagina, nome) {
@@ -130,4 +132,16 @@ test('o card do Pix só mostra a chave depois do toque, e copia', async ({ brows
   expect(await pagina.evaluate(() => navigator.clipboard.readText())).toBe('pix@exemplo.com');
   await pagina.keyboard.press('Escape');
   await expect(pagina.getByText('pix@exemplo.com')).toHaveCount(0);
+});
+
+test('internet caiu na hora de reservar: tentar de novo confirma', async ({ browser }) => {
+  const falso = supabaseFalso();
+  const ana = await falso.abrir(browser);
+  falso.falhas.perderResposta = true;
+  await reservarPrimeiro(ana, 'Ana');
+  await expect(ana.getByText('Deu ruim no servidor')).toBeVisible();
+  await ana.getByRole('button', { name: 'Reservar pra mim' }).click();
+  await expect(ana.getByText('Reservado. É teu.')).toBeVisible();
+  await ana.getByRole('button', { name: 'Fechar' }).click();
+  await expect(ana.getByRole('button', { name: 'Desfazer' })).toBeVisible();
 });

@@ -39,6 +39,13 @@ test('duas reservas ao mesmo tempo: só uma passa', async () => {
   assert.equal(await psql('-c', 'select nome from reservas'), 'Ana');
 });
 
+test('o mesmo aparelho pode repetir a reserva sem duplicar', async () => {
+  const repetir = () => anon(`select reservar('${id}','Ana','${T1}')`);
+  assert.deepEqual(await Promise.all([repetir(), repetir()]), ['t', 't']);
+  assert.equal(await anon(`select reservar('${id}','Bia','${T2}')`), 'f');
+  assert.equal(await psql('-c', 'select count(*) from reservas'), '1');
+});
+
 test('anon não lê nomes nem token, e não escreve direto', async () => {
   for (const sql of [
     'select nome from reservas',

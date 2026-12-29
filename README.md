@@ -53,12 +53,12 @@ Pra publicar, importa o repositório na Vercel e cadastra só as variáveis `NEX
 | Assunto | Como | Decisão |
 |---|---|---|
 | Surpresa | Duas tabelas: `itens`, sem nome, e `reservas`, que o site **não consegue ler** | [ADR 001](docs/adr/001-nomes-em-tabela-separada.md) |
-| Dois ao mesmo tempo | `reservar()` é um **`UPDATE` condicional** no banco: só o primeiro passa | [ADR 002](docs/adr/002-reserva-num-update-condicional.md) |
+| Dois ao mesmo tempo | `reservar()` é um **`UPDATE` condicional** no banco: só o primeiro passa, e repetir a própria reserva não duplica | [ADR 002](docs/adr/002-reserva-num-update-condicional.md) |
 | Identidade | Um token por aparelho, no `localStorage`; só ele desfaz a reserva | [ADR 003](docs/adr/003-identidade-sem-senha.md) |
 | Ao vivo | O Supabase Realtime avisa que `itens` mudou e a tela recarrega a lista | [`useItens.js`](src/hooks/useItens.js) |
 | Hospedagem | Página estática na Vercel; o navegador fala direto com o Supabase, sem servidor próprio | [`supabase.js`](src/lib/supabase.js) |
 
-**Limites deste desenho.** Foi pensado pra uma lista entre amigos, com uns 20 acessos ao mesmo tempo. O dono vê o que já foi reservado, só não vê por quem. Quem tem o link pode reservar, e até reservar tudo. Quem troca de aparelho não desfaz sozinho. Se a internet cair bem na hora de reservar e a pessoa tentar de novo, ela lê "Alguém chegou antes" mesmo que o item seja dela.
+**Limites deste desenho.** Foi pensado pra uma lista entre amigos, com uns 20 acessos ao mesmo tempo. O dono vê o que já foi reservado, só não vê por quem. Quem tem o link pode reservar, e até reservar tudo. Quem troca de aparelho não desfaz sozinho. Se a internet cair bem na hora de reservar, tentar de novo confirma a reserva; mas quem fechar o card antes disso não vê o **Desfazer**.
 
 ### Repositório
 

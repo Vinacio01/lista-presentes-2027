@@ -15,5 +15,9 @@ O Postgres trava a linha e decide. Quem chega depois altera zero linhas e
 recebe `false`. O `anon` não tem `update` na tabela: só executa `reservar()` e
 `desreservar()`, então chamar a API direto não fura a regra.
 
+**Repetição.** Se o `UPDATE` não altera nada, a função confere se o token que
+está no item é o de quem chamou. Se for, devolve `true` sem gravar de novo:
+clique duplo ou internet que cai no meio não viram "Alguém chegou antes".
+
 **Consequência.** Não precisa de fila nem de servidor próprio.
 `tests/db/schema.test.js` confere com 20 reservas simultâneas do mesmo item.
