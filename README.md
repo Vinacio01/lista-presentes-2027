@@ -4,6 +4,8 @@
 
 **Uma lista de presentes em que os amigos combinam sem estragar a surpresa**: abre o link, digita o primeiro nome e reserva. O item aparece como reservado pra todo mundo na hora, sem dizer quem pegou. Sem senha, sem cadastro.
 
+<p align="center"><a href="https://vinacio01.github.io/lista-presentes-2027/"><b>Testar a demonstração</b></a><br><sub>Lista de mentira: fica só no teu navegador, sem banco e com um Pix de exemplo.</sub></p>
+
 <p align="center"><img src="docs/assets/diagrama.png" alt="Os amigos chamam reservar() no Supabase e só o primeiro passa. A tabela itens guarda se está livre, sem nome, e avisa as outras telas ao vivo. A tabela reservas guarda quem pegou o quê, e o site não lê." width="720"></p>
 
 <p align="center"><sub>Visão simplificada. Cada parte, com a decisão por trás: <a href="#arquitetura">Arquitetura</a>.</sub></p>
@@ -46,7 +48,7 @@ Pra publicar, importa o repositório na Vercel e cadastra só as variáveis `NEX
 | **Chavinha no topo** | troca entre claro e escuro; às vezes a bola escorrega e precisa de outro toque |
 | **Desfazer** | libera o item; só aparece no aparelho de quem reservou |
 
-- Trocar os itens: edita a lista em [`scripts/seed.mjs`](scripts/seed.mjs) e roda `npm run seed` de novo. Não duplica nem mexe nas reservas.
+- Trocar os itens: edita a lista em [`scripts/itens.mjs`](scripts/itens.mjs) e roda `npm run seed` de novo. Não duplica nem mexe nas reservas.
 - Trocar as fotos: salva em [`public/fotos/`](public/fotos) com o número do item (`1.webp`, `2.webp`...; também vale `.jpg` e `.png`).
 
 ## Arquitetura

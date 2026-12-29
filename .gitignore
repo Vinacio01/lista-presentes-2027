@@ -1,5 +1,6 @@
 node_modules/
 .next/
+out/
 .vercel/
 
 # chaves: a service_role nunca pode ir pro git

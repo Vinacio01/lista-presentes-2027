@@ -6,6 +6,7 @@ import CardPix from '../components/CardPix';
 import CardReserva from '../components/CardReserva';
 import ItemLinha from '../components/ItemLinha';
 import { useItens } from '../hooks/useItens.js';
+import { DEMO } from '../lib/demo.js';
 import { esquecerReserva, meuNome, meuToken, salvarNome } from '../lib/aparelho.js';
 import { desreservarItem } from '../services/itens.js';
 
@@ -30,6 +31,7 @@ export default function Home() {
 
   return (
     <main className="wrap">
+      {DEMO && <p className="demo">Demonstração: nada aqui é reservado de verdade, e o Pix é de exemplo.</p>}
       <header className="top">
         <BotaoTema />
         <CardPix />
