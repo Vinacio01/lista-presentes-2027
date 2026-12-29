@@ -32,7 +32,7 @@ export default function Home() {
       <header className="top">
         <CardPix />
         <h1>Lista de presentes</h1>
-        <p>Umas ideias, caso queiram. Sem obrigação nenhuma — é só pra ninguém ficar sem ideia.</p>
+        <p>Umas ideias, caso queiram. Sem obrigação nenhuma, é só pra ninguém ficar sem ideia.</p>
       </header>
 
       <div className="note glass">

@@ -39,7 +39,7 @@ Pra publicar, importa o repositório na Vercel e cadastra só as variáveis `NEX
 
 | Ação | O que acontece |
 |---|---|
-| **Só quero ver na loja** | abre o anúncio, não reserva nada |
+| **Homem com o carrinho** | abre o anúncio, não reserva nada |
 | **Vou dar esse** | pede o primeiro nome (só na primeira vez) e a confirmação |
 | **Reservar pra mim** | trava o item; se alguém foi mais rápido, aparece "Alguém chegou antes" |
 | **Fazer Pix** | abre a chave Pix, com botão de copiar |

@@ -67,9 +67,16 @@ async function reservarPrimeiro(pagina, nome) {
   await pagina.getByRole('button', { name: 'Reservar pra mim' }).click();
 }
 
-test('o link da loja aparece sem pedir nome', async ({ browser }) => {
+test('o carrinho abre a loja direto, e o card de reserva não tem link', async ({ browser }) => {
   const pagina = await supabaseFalso().abrir(browser);
-  await expect(pagina.getByRole('link', { name: 'Só quero ver na loja' })).toHaveCount(2);
+  const carrinho = pagina.getByRole('link', { name: 'Ver Item 1 na loja' });
+  await expect(carrinho).toHaveAttribute('href', 'https://example.com/1');
+  await expect(carrinho).toHaveAttribute('target', '_blank');
+  await pagina.getByRole('button', { name: 'Vou dar esse' }).first().click();
+  await pagina.getByPlaceholder('Teu primeiro nome').fill('Ana');
+  await pagina.getByRole('button', { name: 'Continuar' }).click();
+  await expect(pagina.getByRole('button', { name: 'Reservar pra mim' })).toBeVisible();
+  await expect(pagina.getByRole('dialog').getByRole('link')).toHaveCount(0);
 });
 
 test('reservar, recarregar e desfazer', async ({ browser }) => {
@@ -119,6 +126,7 @@ test('item sem link nem preço pode ser reservado', async ({ browser }) => {
   await reservarPrimeiro(pagina, 'Ana');
   await expect(pagina.getByText('Reservado. É teu.')).toBeVisible();
   await expect(pagina.getByText(/loja/i)).toHaveCount(0);
+  await expect(pagina.getByRole('link', { name: /Item 1/ })).toHaveCount(0);
 });
 
 test('o card do Pix só mostra a chave depois do toque, e copia', async ({ browser }) => {
