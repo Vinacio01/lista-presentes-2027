@@ -50,6 +50,8 @@ Pra publicar, importa o repositório na Vercel e cadastra só as variáveis `NEX
 
 ## Arquitetura
 
+![Diagrama completo: o código passa pelos testes no GitHub Actions e vai do main pra Vercel. No navegador, só services/itens.js fala com o Supabase, por reservar(), desreservar() e a leitura da lista. A tabela itens não tem nomes e avisa as telas pelo Realtime. A tabela reservas só aparece no painel do Supabase.](docs/assets/diagrama-completo.png)
+
 | Assunto | Como | Decisão |
 |---|---|---|
 | Surpresa | Duas tabelas: `itens`, sem nome, e `reservas`, que o site **não consegue ler** | [ADR 001](docs/adr/001-nomes-em-tabela-separada.md) |

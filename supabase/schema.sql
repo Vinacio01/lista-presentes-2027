@@ -38,15 +38,18 @@ alter table public.itens    enable row level security;
 alter table public.reservas enable row level security;
 
 -- anon le os itens, MENOS a coluna do token
-revoke all on public.itens from anon;
+revoke all on public.itens from anon, authenticated;
 grant select (id, ordem, nome, descricao, preco, loja, url, foto, reservado_em)
   on public.itens to anon;
 
 create policy "qualquer um le os itens"
   on public.itens for select to anon using (true);
 
+-- o seed usa a service_role, que em projeto novo nao vem com acesso as tabelas
+grant select, insert, update on public.itens to service_role;
+
 -- ninguem le reservas pelo site: so o dono, pelo painel do Supabase
-revoke all on public.reservas from anon;
+revoke all on public.reservas from anon, authenticated;
 
 -- nada de update/insert direto: so pelas funcoes abaixo
 -- =====================================================================

@@ -46,6 +46,20 @@ test('o mesmo aparelho pode repetir a reserva sem duplicar', async () => {
   assert.equal(await psql('-c', 'select count(*) from reservas'), '1');
 });
 
+test('o seed consegue ler e gravar itens com a service_role', async () => {
+  const servico = sql => psql('-c', 'set role service_role', '-c', sql);
+  await servico("insert into itens (ordem, nome) values (99, 'Teste')");
+  assert.equal(await servico("update itens set nome = 'Outro' where ordem = 99 returning nome"), 'Outro');
+  await psql('-c', 'delete from itens where ordem = 99');
+});
+
+test('quem tem login não ganha nada além do anon', async () => {
+  for (const tabela of ['itens', 'reservas']) {
+    await assert.rejects(
+      psql('-c', 'set role authenticated', '-c', `truncate ${tabela} cascade`), /permission denied/);
+  }
+});
+
 test('anon não lê nomes nem token, e não escreve direto', async () => {
   for (const sql of [
     'select nome from reservas',
