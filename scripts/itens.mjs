@@ -23,5 +23,9 @@ export const ITENS = [
   { ordem: 6, nome: 'Chinelo Havaianas Brasil',
     descricao: 'Azul-marinho, com a bandeirinha. Tamanho 39.',
     preco: 37.99, loja: 'Amazon',
-    url: 'https://www.amazon.com.br/dp/B07F165T57?th=1&psc=1' }
+    url: 'https://www.amazon.com.br/dp/B07F165T57?th=1&psc=1' },
+  { ordem: 7, nome: 'Pacote de adesivos',
+    descricao: 'Pra colar no notebook. Modelo e quantidade são por tua conta.',
+    preco: 22.90, loja: 'TikTok Shop',
+    url: 'https://vt.tiktok.com/ZS9mSCUwC3pxs-xQ5iQ/' }
 ];

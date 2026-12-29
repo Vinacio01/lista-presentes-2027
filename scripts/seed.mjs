@@ -1,4 +1,4 @@
-// Popula a tabela com os 6 itens: npm run seed
+// Popula a tabela com os itens: npm run seed
 // Pode rodar de novo: atualiza os itens sem duplicar nem mexer nas reservas.
 // Usa a service_role, que SO existe na tua maquina.
 import { createClient } from '@supabase/supabase-js';
