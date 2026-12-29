@@ -47,13 +47,25 @@ Front a gente não confia. Qualquer um pode abrir o DevTools.
 ## Estrutura
 
 ```
-app/page.jsx              lista + realtime
-components/CardReserva.jsx  card: nome → confirmar → feito/tarde demais
-lib/supabase.js           client + token do aparelho no localStorage
-supabase/schema.sql       tabelas, permissões, funções
-scripts/seed.mjs          insere os 6 itens
-setup.sh                  prepara tudo e diz o que falta
+src/app/          páginas
+src/components/   interface
+src/hooks/        lista + tempo real
+src/services/     chamadas ao Supabase
+src/lib/          cliente, localStorage, formatação
+supabase/         schema.sql: tabelas, permissões, funções
+scripts/          seed.mjs insere os 6 itens
+tests/            unit, db e e2e
 ```
+
+## Testes
+
+```bash
+npm test                              # funções isoladas
+DATABASE_URL=postgres://... npm run test:db   # schema.sql num Postgres VAZIO
+npm run build && npm run test:e2e     # navegador, com Supabase simulado
+```
+
+O GitHub Actions roda os três a cada push (`.github/workflows/ci.yml`).
 
 ## Rodar
 

@@ -1,0 +1,57 @@
+// Roda o supabase/schema.sql num Postgres VAZIO e descartavel.
+// Uso: DATABASE_URL=postgres://... npm run test:db
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
+
+const banco = process.env.DATABASE_URL;
+if (!banco) throw new Error('Defina DATABASE_URL com um Postgres vazio e descartavel');
+
+const executar = promisify(execFile);
+const arquivo = caminho => fileURLToPath(new URL(caminho, import.meta.url));
+const psql = async (...args) =>
+  (await executar('psql', [banco, '-X', '-q', '-tA', '-v', 'ON_ERROR_STOP=1', ...args])).stdout.trim();
+const anon = sql => psql('-c', 'set role anon', '-c', sql);
+
+const T1 = '11111111-1111-1111-1111-111111111111';
+const T2 = '22222222-2222-2222-2222-222222222222';
+let id;
+
+before(async () => {
+  await psql('-f', arquivo('./supabase-falso.sql'));
+  await psql('-f', arquivo('../../supabase/schema.sql'));
+  await psql('-c', "insert into itens (nome) values ('A')");
+  id = await psql('-c', 'select id from itens');
+});
+
+test('duas reservas ao mesmo tempo: só uma passa', async () => {
+  // a primeira segura a transacao aberta enquanto a segunda tenta
+  const primeira = psql(
+    '-c', 'set role anon',
+    '-c', `begin; select reservar('${id}','Ana','${T1}'); select pg_sleep(2); commit;`
+  );
+  await new Promise(r => setTimeout(r, 700));
+  const segunda = await anon(`select reservar('${id}','Bia','${T2}')`);
+  assert.equal((await primeira).split('\n')[0], 't');
+  assert.equal(segunda, 'f');
+  assert.equal(await psql('-c', 'select nome from reservas'), 'Ana');
+});
+
+test('anon não lê nomes nem token, e não escreve direto', async () => {
+  for (const sql of [
+    'select nome from reservas',
+    'select reservado_token from itens',
+    'update itens set reservado_em = null',
+    `insert into reservas (item_id, nome) values ('${id}', 'x')`
+  ]) {
+    await assert.rejects(anon(sql), /permission denied/, sql);
+  }
+});
+
+test('só quem reservou desfaz', async () => {
+  assert.equal(await anon(`select desreservar('${id}','${T2}')`), 'f');
+  assert.equal(await anon(`select desreservar('${id}','${T1}')`), 't');
+  assert.equal(await psql('-c', 'select count(*) from reservas'), '0');
+});

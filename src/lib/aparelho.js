@@ -1,25 +1,9 @@
-import { createClient } from '@supabase/supabase-js';
-
-// Criado sob demanda, nunca no import. Se criar no topo do modulo, o
-// `next build` tenta instanciar durante o prerender, quando as variaveis
-// ainda nao existem, e a build quebra.
-let _cliente = null;
-
-export function getSupabase() {
-  if (!_cliente) {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !key) {
-      throw new Error('Faltam NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY no .env.local');
-    }
-    _cliente = createClient(url, key);
-  }
-  return _cliente;
-}
-
-// Identidade sem senha: um token por aparelho, guardado no navegador.
+// Identidade sem senha, guardada no navegador de cada aparelho.
 const CHAVE_TOKEN = 'presentes:token';
 const CHAVE_NOME = 'presentes:nome';
+// Ids que este aparelho reservou. O site nao consegue ler o token no banco,
+// entao e por aqui que ele sabe onde mostrar o "Desfazer".
+const CHAVE_MEUS = 'presentes:meus';
 
 export function meuToken() {
   if (typeof window === 'undefined') return null;
@@ -39,10 +23,6 @@ export function meuNome() {
 export function salvarNome(nome) {
   localStorage.setItem(CHAVE_NOME, nome.trim());
 }
-
-// Ids que este aparelho reservou. O site nao consegue ler o token no banco,
-// entao e por aqui que ele sabe onde mostrar o "Desfazer".
-const CHAVE_MEUS = 'presentes:meus';
 
 export function minhasReservas() {
   if (typeof window === 'undefined') return [];

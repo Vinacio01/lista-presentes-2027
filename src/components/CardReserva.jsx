@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { getSupabase, lembrarReserva } from '../lib/supabase';
+import { lembrarReserva } from '../lib/aparelho.js';
+import { reservarItem } from '../services/itens.js';
+import Confete from './Confete';
 
 const FRASES = [
   'Vinicius vai amar esse presente. Uhuuu, tu é uma boa amizade.',
@@ -37,14 +39,17 @@ export default function CardReserva({ item, onFechar, onMudou, token, nomeSalvo,
     setEnviando(true); setErro(null);
     salvarNome(limpo);
 
-    const { data, error } = await getSupabase().rpc('reservar', {
-      p_id: item.id, p_nome: limpo, p_token: token
-    });
+    let ok;
+    try {
+      ok = await reservarItem(item.id, limpo, token);
+    } catch (e) {
+      setErro('Deu ruim no servidor: ' + e.message);
+      return;
+    } finally {
+      setEnviando(false);
+    }
 
-    setEnviando(false);
-
-    if (error) { setErro('Deu ruim no servidor: ' + error.message); return; }
-    if (data === false) { setEtapa('tarde'); onMudou(); return; }
+    if (ok === false) { setEtapa('tarde'); onMudou(); return; }
 
     lembrarReserva(item.id);
     setEtapa('feito');
@@ -115,22 +120,6 @@ export default function CardReserva({ item, onFechar, onMudou, token, nomeSalvo,
         )}
 
       </div>
-    </div>
-  );
-}
-
-function Confete() {
-  const cores = ['#C9A227', '#4D6A26', '#A9C97B', '#E8CE6B', '#7E9B4E'];
-  return (
-    <div className="conf" aria-hidden="true">
-      {Array.from({ length: 28 }, (_, k) => (
-        <i key={k} style={{
-          left: `${Math.random() * 100}%`,
-          background: cores[k % cores.length],
-          animationDuration: `${1.8 + Math.random() * 1.4}s`,
-          animationDelay: `${Math.random() * 0.6}s`
-        }} />
-      ))}
     </div>
   );
 }
