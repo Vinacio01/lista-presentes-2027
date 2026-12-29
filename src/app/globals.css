@@ -78,6 +78,8 @@ body{
 .btn-pegar{border:1px solid var(--accent);background:none;color:var(--accent);
   font:inherit;font-size:13px;font-weight:700;padding:9px 13px;border-radius:12px;cursor:pointer}
 .tag-tomado{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.demo{margin:14px 0 0;padding:10px 14px;border:1px dashed var(--accent);border-radius:13px;color:var(--accent);
+  font-size:13.5px;font-weight:700;text-align:center}
 /* Reservado: linha cinza, inativa. O "Desfazer" de quem reservou continua visivel. */
 .row.tomado{margin-left:0;padding-left:15px;background:rgba(120,120,128,.2)}
 .tomado .thumb,.tomado .txt{filter:grayscale(1);opacity:.5}

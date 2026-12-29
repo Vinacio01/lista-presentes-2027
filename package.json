@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:demo": "NEXT_PUBLIC_DEMO=1 NEXT_PUBLIC_BASE=/lista-presentes-2027 NEXT_PUBLIC_PIX_CHAVE=chave-pix-de-exemplo next build",
     "start": "next start",
     "seed": "node scripts/seed.mjs",
     "test": "node --test tests/unit/*.test.js",
