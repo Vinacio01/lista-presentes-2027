@@ -1,10 +1,26 @@
 # Lista de presentes
 
-Lista de presentes com reserva. Sem senha, sem cadastro: quem abre o link
-digita o primeiro nome e reserva. O item reservado some da lista dos outros
-na hora.
+[![CI](https://github.com/Vinacio01/lista-presentes-2027/actions/workflows/ci.yml/badge.svg)](https://github.com/Vinacio01/lista-presentes-2027/actions/workflows/ci.yml)
+![site: Next.js](https://img.shields.io/badge/site-Next.js-black)
+![banco: Supabase](https://img.shields.io/badge/banco-Supabase-3FCF8E)
+![hospedagem: Vercel](https://img.shields.io/badge/hospedagem-Vercel-black)
 
-Next.js + Supabase (PostgreSQL) + Vercel.
+**Uma lista de presentes em que os amigos combinam sem estragar a surpresa:**
+quem abre o link digita o primeiro nome e reserva. O item aparece como
+reservado pra todo mundo na hora, sem dizer quem pegou. Sem senha, sem cadastro.
+
+![Os amigos chamam reservar() no Supabase; só o primeiro passa. A tabela itens guarda se está livre, sem nome, e avisa as outras telas ao vivo. A tabela reservas guarda quem pegou o quê e o site não lê.](docs/arquitetura.png)
+
+## Como funciona
+
+1. O amigo escolhe um item e toca em **Vou dar esse**. Se só quer espiar o
+   preço, **Só quero ver na loja** não reserva nada.
+2. O site chama `reservar()` no banco. Se duas pessoas tocarem juntas, só a
+   primeira passa; a outra lê "Alguém chegou antes".
+3. As outras telas abertas atualizam sozinhas e mostram **Reservado**.
+4. Quem reservou vê **É teu** e pode **Desfazer** no mesmo aparelho.
+
+O dono da lista vê o que já foi reservado, mas não por quem.
 
 ## As três decisões que importam
 
@@ -19,7 +35,7 @@ Duas tabelas, de propósito:
 Como é surpresa pro dono da lista, não basta esconder o nome na tela: ele
 poderia abrir o console e ler a API. O nome mora numa tabela sem permissão
 de leitura pro papel `anon`. Nem o site, nem o dono pelo navegador. Só pelo
-painel do Supabase, com a conta dele.
+painel do Supabase, e por isso a conta fica com um amigo de confiança.
 
 ### 2. A reserva é um UPDATE condicional
 
@@ -67,6 +83,12 @@ npm run build && npm run test:e2e     # navegador, com Supabase simulado
 
 O GitHub Actions roda os três a cada push (`.github/workflows/ci.yml`).
 
+## Quem cria o Supabase
+
+Um amigo de confiança, não o dono da lista: quem tem a conta ou a
+`service_role` consegue ler os nomes. O amigo roda o `schema.sql` e o seed, e
+passa pro dono só a URL e a chave `anon`.
+
 ## Rodar
 
 ```bash
@@ -82,7 +104,8 @@ primeiro nome. Esse token é o que permite desfazer a própria reserva.
 
 Limite honesto: trocou de aparelho ou limpou o navegador, perdeu o token e
 não consegue mais desreservar sozinho. Pra lista entre amigos, tudo bem —
-você desfaz pelo painel. Pra algo sério, aí sim precisa de login.
+o amigo que cuida do Supabase
+desfaz pelo painel. Pra algo sério, aí sim precisa de login.
 
 E sem senha, qualquer um com o link pode reservar. Isso não é segurança,
 é combinado entre amigos.
@@ -101,8 +124,9 @@ apagaria reservas.
 
 ## Fotos
 
-O seed deixa `foto` vazio. Sobe as imagens no Supabase Storage num bucket
-público e preenche a coluna com a URL.
+Salva em `public/fotos/` com o número do item: `1.jpg`, `2.jpg`... (ou `.png`,
+`.webp`) e roda `npm run seed` de novo. Ele atualiza os itens sem duplicar nem
+mexer nas reservas. Sem foto, o item aparece só com o texto.
 
 ## Teste que vale fazer
 

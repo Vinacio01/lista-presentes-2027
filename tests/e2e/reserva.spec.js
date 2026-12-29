@@ -7,10 +7,32 @@ function supabaseFalso() {
     loja: 'Loja', url: 'https://example.com/' + n, foto: null, reservado_em: null
   }));
   const tokens = {};
+  const inscritos = []; // conexoes de tempo real abertas
+
+  // Protocolo do Supabase Realtime: [join_ref, ref, topico, evento, dados]
+  function tempoReal(ws) {
+    ws.onMessage(texto => {
+      const [joinRef, ref, topico, evento] = JSON.parse(texto);
+      const inscricao = { id: 1, event: '*', schema: 'public', table: 'itens' };
+      const response = evento === 'phx_join' ? { postgres_changes: [inscricao] } : {};
+      ws.send(JSON.stringify([joinRef, ref, topico, 'phx_reply', { status: 'ok', response }]));
+      if (evento === 'phx_join') inscritos.push({ ws, topico });
+    });
+  }
+
+  function avisarMudanca() {
+    const data = {
+      type: 'UPDATE', schema: 'public', table: 'itens', commit_timestamp: '',
+      columns: [], record: {}, old_record: {}, errors: null
+    };
+    for (const { ws, topico } of inscritos) {
+      ws.send(JSON.stringify([null, null, topico, 'postgres_changes', { ids: [1], data }]));
+    }
+  }
 
   async function abrir(browser) {
     const contexto = await browser.newContext();
-    await contexto.routeWebSocket(/supabase\.co/, () => {});
+    await contexto.routeWebSocket(/supabase\.co/, tempoReal);
     await contexto.route(/supabase\.co/, async rota => {
       const pedido = rota.request();
       const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
@@ -20,10 +42,10 @@ function supabaseFalso() {
       let json = itens;
       if (pedido.url().includes('/rpc/reservar')) {
         json = !item.reservado_em;
-        if (json) { item.reservado_em = new Date().toISOString(); tokens[item.id] = corpo.p_token; }
+        if (json) { item.reservado_em = new Date().toISOString(); tokens[item.id] = corpo.p_token; avisarMudanca(); }
       } else if (pedido.url().includes('/rpc/desreservar')) {
         json = tokens[item.id] === corpo.p_token;
-        if (json) { item.reservado_em = null; delete tokens[item.id]; }
+        if (json) { item.reservado_em = null; delete tokens[item.id]; avisarMudanca(); }
       }
       return rota.fulfill({ headers, json });
     });
@@ -68,8 +90,24 @@ test('quem chega depois recebe o aviso', async ({ browser }) => {
   const falso = supabaseFalso();
   const ana = await falso.abrir(browser);
   const bia = await falso.abrir(browser);
+  // bia ja esta com o card aberto quando ana reserva
+  await bia.getByRole('button', { name: 'Vou dar esse' }).first().click();
+  await bia.getByPlaceholder('Teu primeiro nome').fill('Bia');
+  await bia.getByRole('button', { name: 'Continuar' }).click();
   await reservarPrimeiro(ana, 'Ana');
   await expect(ana.getByText('Reservado. É teu.')).toBeVisible();
-  await reservarPrimeiro(bia, 'Bia');
+  await bia.getByRole('button', { name: 'Reservar pra mim' }).click();
   await expect(bia.getByText('Alguém chegou antes.')).toBeVisible();
+});
+
+test('a lista atualiza ao vivo sem tirar o foco do nome', async ({ browser }) => {
+  const falso = supabaseFalso();
+  const ana = await falso.abrir(browser);
+  const bia = await falso.abrir(browser);
+  await bia.getByRole('button', { name: 'Vou dar esse' }).last().click();
+  const campo = bia.getByPlaceholder('Teu primeiro nome');
+  await expect(campo).toBeFocused();
+  await reservarPrimeiro(ana, 'Ana');
+  await expect(bia.getByText('1 disponíveis de 2')).toBeVisible();
+  await expect(campo).toBeFocused();
 });

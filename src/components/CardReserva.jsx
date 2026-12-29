@@ -25,13 +25,15 @@ export default function CardReserva({ item, onFechar, onMudou, token, nomeSalvo,
   useEffect(() => {
     const esc = e => { if (e.key === 'Escape') onFechar(); };
     document.addEventListener('keydown', esc);
-    document.body.style.overflow = 'hidden';
-    caixa.current?.focus();
-    return () => {
-      document.removeEventListener('keydown', esc);
-      document.body.style.overflow = '';
-    };
+    return () => document.removeEventListener('keydown', esc);
   }, [onFechar]);
+
+  // So ao abrir: refazer isso a cada atualizacao da lista tiraria o foco do campo.
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    if (!caixa.current?.contains(document.activeElement)) caixa.current?.focus();
+    return () => { document.body.style.overflow = ''; };
+  }, []);
 
   async function reservar() {
     const limpo = nome.trim();
@@ -84,7 +86,7 @@ export default function CardReserva({ item, onFechar, onMudou, token, nomeSalvo,
             <p className="gmsg">{frase}</p>
             <p className="gitem">{item.nome}</p>
             <p className="gwarn">
-              Ao reservar, esse item some da lista dos outros. Só tu consegue desfazer.
+              Ao reservar, esse item aparece como reservado pra todo mundo. Só tu consegue desfazer, neste aparelho.
             </p>
             {erro && <p className="gerro">{erro}</p>}
             <button className="ggo" onClick={reservar} disabled={enviando}>

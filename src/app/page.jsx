@@ -37,7 +37,7 @@ export default function Home() {
         <b>Combinem entre vocês</b>
         <span>
           <strong>Conversem entre vocês pra não comprar o mesmo presente.</strong>{' '}
-          Quem reservar some da lista dos outros na hora. E não me contem nada:
+          O que for reservado aparece marcado pra todo mundo na hora. E não me contem nada:
           eu preciso ensaiar a cara de surpresa.
         </span>
       </div>
