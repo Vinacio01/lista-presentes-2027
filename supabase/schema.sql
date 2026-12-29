@@ -75,9 +75,14 @@ begin
 
   if v_ok then
     insert into public.reservas (item_id, nome) values (p_id, trim(p_nome));
+    return true;
   end if;
 
-  return v_ok;   -- false = alguem chegou antes
+  -- repetiu a propria reserva (clique duplo, internet caiu)? continua sendo dele.
+  -- false = alguem chegou antes
+  return exists (
+    select 1 from public.itens where id = p_id and reservado_token = p_token
+  );
 end $$;
 
 -- =====================================================================

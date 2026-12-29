@@ -1,7 +1,9 @@
-// Popula a tabela com os 6 itens. Roda uma vez: npm run seed
+// Popula a tabela com os 6 itens: npm run seed
+// Pode rodar de novo: atualiza os itens sem duplicar nem mexer nas reservas.
 // Usa a service_role, que SO existe na tua maquina.
 import { createClient } from '@supabase/supabase-js';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { semear } from './semear.mjs';
 
 for (const linha of readFileSync('.env.local', 'utf8').split('\n')) {
   const m = linha.match(/^([A-Z_]+)=(.*)$/);
@@ -38,13 +40,23 @@ const ITENS = [
     descricao: 'Formato de controle retrô. Duas USB 2.0 e duas Type-C.',
     preco: 39.90, loja: 'Shopee',
     url: 'https://shopee.com.br/Adaptador-De-Interface-USB-Tipo-C-4-Em-1-HUB-De-Modelagem-De-Gamepad-Para-Controlador-De-Jogo-Computador-Laptop-PC-i.1470557002.42468067846' },
-  { ordem: 6, nome: 'Chinelo Rider Street',
-    descricao: 'O de sempre, que dura. Tamanho 39.',
-    preco: 35.99, loja: 'Amazon',
-    url: 'https://www.amazon.com.br/dp/B07F165T57?th=1&psc=1' }
+  // sem link nem preco por enquanto: o site mostra so nome, descricao e foto
+  { ordem: 6, nome: 'Chinelo Havaianas Brasil',
+    descricao: 'Azul-marinho, com a bandeirinha. Tamanho 39.',
+    preco: null, loja: null, url: null }
 ];
 
-const { error } = await db.from('itens').insert(ITENS);
-if (error) { console.error('Erro:', error.message); process.exit(1); }
-console.log(`${ITENS.length} itens inseridos.`);
-console.log('Fotos: suba os arquivos no Supabase Storage e preencha a coluna "foto".');
+// foto do item 1 = public/fotos/1.jpg (ou .png, .webp)
+function fotoDe(ordem) {
+  const ext = ['jpg', 'png', 'webp'].find(e => existsSync(`public/fotos/${ordem}.${e}`));
+  return ext ? { foto: `/fotos/${ordem}.${ext}` } : {}; // sem arquivo, nao mexe na coluna
+}
+
+const itens = ITENS.map(item => ({ ...item, ...fotoDe(item.ordem) }));
+try {
+  await semear(db, itens);
+} catch (e) {
+  console.error('Erro:', e.message);
+  process.exit(1);
+}
+console.log(`${itens.length} itens na lista, ${itens.filter(i => i.foto).length} com foto.`);

@@ -5,3 +5,7 @@ node_modules/
 # chaves: a service_role nunca pode ir pro git
 .env*
 !.env.local.example
+
+# saida dos testes
+test-results/
+playwright-report/
