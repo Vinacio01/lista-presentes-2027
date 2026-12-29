@@ -69,7 +69,7 @@ async function reservarPrimeiro(pagina, nome) {
 
 test('o carrinho abre a loja direto, e o card de reserva não tem link', async ({ browser }) => {
   const pagina = await supabaseFalso().abrir(browser);
-  const carrinho = pagina.getByRole('link', { name: 'Ver Item 1 na loja' });
+  const carrinho = pagina.getByRole('link', { name: 'Ir à loja: Item 1' });
   await expect(carrinho).toHaveAttribute('href', 'https://example.com/1');
   await expect(carrinho).toHaveAttribute('target', '_blank');
   await pagina.getByRole('button', { name: 'Vou dar esse' }).first().click();
@@ -89,10 +89,14 @@ test('reservar, recarregar e desfazer', async ({ browser }) => {
   const bia = await falso.abrir(browser);
   await expect(bia.getByText('Reservado', { exact: true })).toBeVisible();
   await expect(bia.getByRole('button', { name: 'Desfazer' })).toHaveCount(0);
+  // a linha fica cinza pra todo mundo, inclusive pra quem reservou
+  await expect(ana.locator('.row.tomado')).toHaveCount(1);
+  await expect(bia.locator('.row.tomado')).toHaveCount(1);
 
   ana.once('dialog', d => d.accept());
   await ana.getByRole('button', { name: 'Desfazer' }).click();
   await expect(ana.getByText('2 disponíveis de 2')).toBeVisible();
+  await expect(ana.locator('.row.tomado')).toHaveCount(0);
 });
 
 test('quem chega depois recebe o aviso', async ({ browser }) => {
@@ -152,4 +156,17 @@ test('internet caiu na hora de reservar: tentar de novo confirma', async ({ brow
   await expect(ana.getByText('Reservado. É teu.')).toBeVisible();
   await ana.getByRole('button', { name: 'Fechar' }).click();
   await expect(ana.getByRole('button', { name: 'Desfazer' })).toBeVisible();
+});
+
+test('o tema segue o aparelho, troca no botão e fica salvo', async ({ browser }) => {
+  const pagina = await supabaseFalso().abrir(browser);
+  const html = pagina.locator('html');
+  await expect(html).toHaveAttribute('data-tema', 'claro');
+  await pagina.emulateMedia({ colorScheme: 'dark' });
+  await pagina.reload();
+  await expect(html).toHaveAttribute('data-tema', 'escuro');
+  await pagina.getByRole('button', { name: 'Trocar entre modo claro e escuro' }).click();
+  await expect(html).toHaveAttribute('data-tema', 'claro');
+  await pagina.reload();
+  await expect(html).toHaveAttribute('data-tema', 'claro');
 });

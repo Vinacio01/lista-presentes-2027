@@ -3,7 +3,7 @@ export default function BotaoLoja({ item }) {
   return (
     <a
       className="btn-loja" href={item.url} target="_blank" rel="noreferrer"
-      aria-label={`Ver ${item.nome} na loja`} title="Ver na loja"
+      aria-label={`Ir à loja: ${item.nome}`}
     >
       <svg viewBox="0 0 108 36" aria-hidden="true">
         <path className="chao" d="M3 33.5H105" />
@@ -23,6 +23,7 @@ export default function BotaoLoja({ item }) {
         <path d="M74.5 13a3.9 3.9 0 0 0 7.75 0 3.9 3.9 0 0 0 7.75 0 3.9 3.9 0 0 0 7.75 0 3.9 3.9 0 0 0 7.75 0" />
         <path d="M82 33.5V21.5H89V33.5M92.5 21.5H98.5V27.5H92.5Z" />
       </svg>
+      Ir à loja
     </a>
   );
 }

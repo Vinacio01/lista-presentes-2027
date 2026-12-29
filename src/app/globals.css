@@ -7,14 +7,12 @@
   --base:#ECEFE2; --b1:#C2D3A2; --b2:#E6DCBB; --b3:#D6C7A4; --b4:#ACC8B2;
   --font:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    color-scheme:dark;
-    --ink:#E7EEDA; --muted:#A2AF90; --accent:#A9C97B;
-    --glass:rgba(29,34,23,.56); --edge:rgba(255,255,255,.13); --sep:rgba(255,255,255,.11);
-    --tile:rgba(255,255,255,.10); --shadow:0 12px 36px rgba(0,0,0,.5);
-    --base:#0A0D07; --b1:#2C401B; --b2:#45421E; --b3:#3A3423; --b4:#1D3A29;
-  }
+:root[data-tema=escuro]{
+  color-scheme:dark;
+  --ink:#E7EEDA; --muted:#A2AF90; --accent:#A9C97B;
+  --glass:rgba(29,34,23,.56); --edge:rgba(255,255,255,.13); --sep:rgba(255,255,255,.11);
+  --tile:rgba(255,255,255,.10); --shadow:0 12px 36px rgba(0,0,0,.5);
+  --base:#0A0D07; --b1:#2C401B; --b2:#45421E; --b3:#3A3423; --b4:#1D3A29;
 }
 *{box-sizing:border-box}
 body{
@@ -30,7 +28,38 @@ body{
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .wrap{max-width:620px;margin:0 auto;padding:0 16px 48px}
-.top{padding:46px 6px 20px}
+.top{position:relative;padding:60px 6px 20px}
+.chave{position:absolute;top:12px;right:22px;width:66px;height:32px;padding:0;border:0;border-radius:16px;
+  background:rgba(120,120,128,.3);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chave:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.chave svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[data-tema=escuro] .chave{background:#4B8A35}
+.bolinha{position:absolute;top:3px;left:3px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;
+  background:#fff;color:#4D6A26;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.bolinha svg{width:15px;height:15px}
+.bolinha .sol{color:#C98A12}
+.lua,[data-tema=escuro] .sol{display:none}
+[data-tema=escuro] .lua{display:block}
+[data-tema=escuro] .bolinha{transform:translateX(34px)}
+/* Claro: empurrou pra esquerda e ficou a direita dela. Escuro: o contrario. */
+.empurra{position:absolute;top:3px;left:29px;width:19px;height:26px;transform:scaleX(-1)}
+.empurra circle{fill:currentColor}
+.empurra .corpo{stroke-width:3.2}
+[data-tema=escuro] .empurra{transform:translateX(-11px)}
+.pe{transform-origin:7px 17.5px}
+.mexeu .bolinha{animation:rola-claro .9s ease-in-out}
+.mexeu .empurra{animation:empurra-claro .9s ease-in-out}
+.mexeu .pe{animation:passo-claro .15s ease-in-out 6 alternate}
+[data-tema=escuro] .mexeu .bolinha{animation-name:rola-escuro}
+[data-tema=escuro] .mexeu .empurra{animation-name:empurra-escuro}
+[data-tema=escuro] .mexeu .pe{animation-name:passo-escuro}
+.mexeu .pe.outro{animation-direction:alternate-reverse}
+@keyframes rola-claro{0%,18%{transform:translateX(34px)}}
+@keyframes rola-escuro{0%,18%{transform:none}}
+@keyframes empurra-claro{0%{transform:translateX(42px) scaleX(-1);opacity:0}18%{transform:translateX(34px) scaleX(-1);opacity:1}}
+@keyframes empurra-escuro{0%{transform:translateX(-53px);opacity:0}18%{transform:translateX(-45px);opacity:1}}
+@keyframes passo-claro{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
+@keyframes passo-escuro{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
 .top h1{font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1.08;margin:0 0 8px}
 .top p{margin:0;color:var(--muted);font-size:15.5px;font-weight:500}
 .pix{float:right;position:relative;width:118px;height:78px;margin:2px 0 8px 14px;padding:0;overflow:hidden;
@@ -60,7 +89,6 @@ body{
 .list{overflow:hidden}
 .row{display:flex;align-items:center;gap:14px;padding:13px 15px 13px 0;margin-left:15px}
 .row + .row{border-top:1px solid var(--sep)}
-.row.tomado{opacity:.5}
 .thumb{flex:0 0 auto;width:64px;height:64px;border-radius:16px;background:var(--tile);
   border:1px solid var(--edge);object-fit:contain;padding:3px}
 .txt{flex:1 1 auto;min-width:0}
@@ -72,10 +100,15 @@ body{
 .btn-pegar{border:1px solid var(--accent);background:none;color:var(--accent);
   font:inherit;font-size:13px;font-weight:700;padding:9px 13px;border-radius:12px;cursor:pointer}
 .tag-tomado{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted)}
-.acoes{flex:0 0 auto;width:112px;display:flex;flex-direction:column;gap:7px}
-.btn-loja{display:block;padding:5px 7px 4px;border-radius:12px;background:var(--tile);border:1px solid var(--sep);color:var(--accent)}
+/* Reservado: linha cinza, inativa. O "Desfazer" de quem reservou continua visivel. */
+.row.tomado{margin-left:0;padding-left:15px;background:rgba(120,120,128,.2)}
+.tomado .thumb,.tomado .txt{filter:grayscale(1);opacity:.5}
+.tomado .btn-loja{filter:grayscale(1);opacity:.75}
+.acoes{flex:0 0 auto;width:138px;display:flex;flex-direction:column;gap:7px}
+.btn-loja{display:block;padding:9px 9px 7px;border-radius:14px;background:var(--tile);border:1px solid var(--sep);color:var(--accent);
+  font-size:13px;font-weight:700;text-align:center;text-decoration:none}
 .btn-loja:hover{border-color:var(--accent)}
-.btn-loja svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.9;
+.btn-loja svg{display:block;width:100%;height:auto;margin-bottom:5px;fill:none;stroke:currentColor;stroke-width:1.9;
   stroke-linecap:round;stroke-linejoin:round}
 .btn-loja .cheio{fill:currentColor}
 .btn-loja .corpo{stroke-width:3.4}
@@ -121,3 +154,5 @@ body{
 .conf i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;
   animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(460px) rotate(680deg)}}
+
+@media (max-width:430px){.row{gap:11px;padding-right:12px;margin-left:12px}.row.tomado{padding-left:12px}.thumb{width:56px;height:56px}.acoes{width:120px}}

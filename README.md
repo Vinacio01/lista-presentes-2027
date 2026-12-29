@@ -39,10 +39,11 @@ Pra publicar, importa o repositório na Vercel e cadastra só as variáveis `NEX
 
 | Ação | O que acontece |
 |---|---|
-| **Homem com o carrinho** | abre o anúncio, não reserva nada |
+| **Ir à loja** (o homem com o carrinho) | abre o anúncio, não reserva nada |
 | **Vou dar esse** | pede o primeiro nome (só na primeira vez) e a confirmação |
 | **Reservar pra mim** | trava o item; se alguém foi mais rápido, aparece "Alguém chegou antes" |
 | **Fazer Pix** | abre a chave Pix, com botão de copiar |
+| **Chavinha no topo** | troca entre claro e escuro; sem escolha, segue o aparelho |
 | **Desfazer** | libera o item; só aparece no aparelho de quem reservou |
 
 - Trocar os itens: edita a lista em [`scripts/seed.mjs`](scripts/seed.mjs) e roda `npm run seed` de novo. Não duplica nem mexe nas reservas.
@@ -70,7 +71,7 @@ src/
   components/       linha da lista, card de reserva, card do Pix
   hooks/            lista de itens e atualização ao vivo
   services/         único lugar que chama o Supabase
-  lib/              cliente do Supabase, localStorage e preço
+  lib/              cliente do Supabase, localStorage, tema e preço
 supabase/schema.sql tabelas, permissões e as funções reservar/desreservar
 scripts/            seed dos itens e imagens do README
 public/fotos/       uma foto por item

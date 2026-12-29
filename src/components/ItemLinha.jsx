@@ -4,7 +4,7 @@ import BotaoLoja from './BotaoLoja';
 export default function ItemLinha({ item, meu, onPegar, onDesfazer }) {
   const deOutro = item.reservado_em && !meu;
   return (
-    <div className={'row' + (deOutro ? ' tomado' : '')}>
+    <div className={'row' + (item.reservado_em ? ' tomado' : '')}>
       {item.foto && <img className="thumb" src={item.foto} alt="" />}
       <div className="txt">
         <h3 className="ttl">{item.nome}</h3>
