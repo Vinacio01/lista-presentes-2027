@@ -1,135 +1,92 @@
-# Lista de presentes
+<p align="center"><img src="docs/assets/banner.png" alt="Lista de presentes: os amigos combinam quem dá o quê, e o dono da lista não fica sabendo" width="100%"></p>
 
-[![CI](https://github.com/Vinacio01/lista-presentes-2027/actions/workflows/ci.yml/badge.svg)](https://github.com/Vinacio01/lista-presentes-2027/actions/workflows/ci.yml)
-![site: Next.js](https://img.shields.io/badge/site-Next.js-black)
-![banco: Supabase](https://img.shields.io/badge/banco-Supabase-3FCF8E)
-![hospedagem: Vercel](https://img.shields.io/badge/hospedagem-Vercel-black)
+<p align="center"><img alt="Next.js" src="https://img.shields.io/badge/site-Next.js-3767A8?style=flat-square&labelColor=2B3A1C&logo=nextdotjs&logoColor=white"> <img alt="Supabase" src="https://img.shields.io/badge/banco-Supabase-2F8A5B?style=flat-square&labelColor=2B3A1C&logo=supabase&logoColor=white"> <img alt="Supabase Realtime" src="https://img.shields.io/badge/ao_vivo-Realtime-C9A227?style=flat-square&labelColor=2B3A1C"> <img alt="Vercel" src="https://img.shields.io/badge/hospedagem-Vercel-5A4BD1?style=flat-square&labelColor=2B3A1C&logo=vercel&logoColor=white"> <a href="https://github.com/Vinacio01/lista-presentes-2027/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Vinacio01/lista-presentes-2027/ci.yml?branch=main&style=flat-square&labelColor=2B3A1C&label=testes"></a></p>
 
-**Uma lista de presentes em que os amigos combinam sem estragar a surpresa:**
-quem abre o link digita o primeiro nome e reserva. O item aparece como
-reservado pra todo mundo na hora, sem dizer quem pegou. Sem senha, sem cadastro.
+**Uma lista de presentes em que os amigos combinam sem estragar a surpresa**: abre o link, digita o primeiro nome e reserva. O item aparece como reservado pra todo mundo na hora, sem dizer quem pegou. Sem senha, sem cadastro.
 
-![Os amigos chamam reservar() no Supabase; só o primeiro passa. A tabela itens guarda se está livre, sem nome, e avisa as outras telas ao vivo. A tabela reservas guarda quem pegou o quê e o site não lê.](docs/arquitetura.png)
+<p align="center"><img src="docs/assets/diagrama.png" alt="Os amigos chamam reservar() no Supabase e só o primeiro passa. A tabela itens guarda se está livre, sem nome, e avisa as outras telas ao vivo. A tabela reservas guarda quem pegou o quê, e o site não lê." width="720"></p>
 
-## Como funciona
+<p align="center"><sub>Visão simplificada. Cada parte, com a decisão por trás: <a href="#arquitetura">Arquitetura</a>.</sub></p>
 
-1. O amigo escolhe um item e toca em **Vou dar esse**. Se só quer espiar o
-   preço, **Só quero ver na loja** não reserva nada.
-2. O site chama `reservar()` no banco. Se duas pessoas tocarem juntas, só a
-   primeira passa; a outra lê "Alguém chegou antes".
-3. As outras telas abertas atualizam sozinhas e mostram **Reservado**.
-4. Quem reservou vê **É teu** e pode **Desfazer** no mesmo aparelho.
+## Rode o teu
 
-O dono da lista vê o que já foi reservado, mas não por quem.
+Precisa de uma conta no Supabase (o plano gratuito basta) e do Node 22 ou maior.
 
-## As três decisões que importam
-
-### 1. O nome não fica na linha do item
-
-Duas tabelas, de propósito:
-
-- `itens` — o que aparece na lista. Guarda `reservado_em` (livre ou não) e
-  `reservado_token` (o segredo de quem reservou). **Nenhum nome.**
-- `reservas` — quem pegou o quê. Anônimo escreve, ninguém lê pelo site.
-
-Como é surpresa pro dono da lista, não basta esconder o nome na tela: ele
-poderia abrir o console e ler a API. O nome mora numa tabela sem permissão
-de leitura pro papel `anon`. Nem o site, nem o dono pelo navegador. Só pelo
-painel do Supabase, e por isso a conta fica com um amigo de confiança.
-
-### 2. A reserva é um UPDATE condicional
-
-```sql
-update itens set reservado_em = now(), reservado_token = p_token
- where id = p_id and reservado_em is null;
-```
-
-Esse `and reservado_em is null` é o projeto inteiro.
-
-Se você fizer `select` pra conferir se está livre e depois `update`, cabe
-outra pessoa entre as duas chamadas — as duas saem achando que reservaram.
-Numa instrução só, o Postgres trava a linha e decide. Quem chega depois
-recebe zero linhas afetadas, e a função devolve `false`.
-
-### 3. A regra vive no banco
-
-A reserva passa por uma função `security definer`. O papel `anon` não tem
-`update` na tabela — só pode executar `reservar()` e `desreservar()`.
-Mesmo chamando a API direto, não dá pra sobrescrever reserva alheia nem
-apagar a de outro: `desreservar` exige o token de quem reservou.
-
-Front a gente não confia. Qualquer um pode abrir o DevTools.
-
-## Estrutura
-
-```
-src/app/          páginas
-src/components/   interface
-src/hooks/        lista + tempo real
-src/services/     chamadas ao Supabase
-src/lib/          cliente, localStorage, formatação
-supabase/         schema.sql: tabelas, permissões, funções
-scripts/          seed.mjs insere os 6 itens
-tests/            unit, db e e2e
-```
-
-## Testes
-
-```bash
-npm test                              # funções isoladas
-DATABASE_URL=postgres://... npm run test:db   # schema.sql num Postgres VAZIO
-npm run build && npm run test:e2e     # navegador, com Supabase simulado
-```
-
-O GitHub Actions roda os três a cada push (`.github/workflows/ci.yml`).
-
-## Quem cria o Supabase
-
-Um amigo de confiança, não o dono da lista: quem tem a conta ou a
-`service_role` consegue ler os nomes. O amigo roda o `schema.sql` e o seed, e
-passa pro dono só a URL e a chave `anon`.
-
-## Rodar
-
-```bash
+```sh
+git clone https://github.com/Vinacio01/lista-presentes-2027 && cd lista-presentes-2027
 bash setup.sh
 ```
 
-O script instala, cria o `.env.local` e imprime os passos do Supabase.
+O script instala, cria o `.env.local` e mostra os passos do Supabase. Depois:
 
-## Identidade sem senha
+```sh
+npm run seed   # coloca os itens na lista
+npm run dev    # abre em http://localhost:3000
+```
 
-Na primeira visita, `crypto.randomUUID()` guardado no `localStorage`, mais o
-primeiro nome. Esse token é o que permite desfazer a própria reserva.
+> **Quem cria o Supabase é um amigo de confiança, não o dono da lista.** Quem tem a conta ou a `service_role` consegue ler os nomes. O amigo roda o `supabase/schema.sql` e o seed, e passa pro dono só a URL e a chave `anon`.
 
-Limite honesto: trocou de aparelho ou limpou o navegador, perdeu o token e
-não consegue mais desreservar sozinho. Pra lista entre amigos, tudo bem —
-o amigo que cuida do Supabase
-desfaz pelo painel. Pra algo sério, aí sim precisa de login.
-
-E sem senha, qualquer um com o link pode reservar. Isso não é segurança,
-é combinado entre amigos.
-
-## Variáveis
+Pra publicar, importa o repositório na Vercel e cadastra só as duas primeiras variáveis:
 
 | Variável | Onde |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | local e Vercel |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | local e Vercel |
-| `SUPABASE_SERVICE_ROLE_KEY` | **só local** |
+| `SUPABASE_SERVICE_ROLE_KEY` | **só local**, no computador do amigo |
 
-A `anon` é pública por natureza — quem protege é a RLS. A `service_role`
-ignora a RLS inteira: no front, qualquer visitante leria os nomes e
-apagaria reservas.
+## Como usar
 
-## Fotos
+| Ação | O que acontece |
+|---|---|
+| **Só quero ver na loja** | abre o anúncio, não reserva nada |
+| **Vou dar esse** | pede o primeiro nome (só na primeira vez) e a confirmação |
+| **Reservar pra mim** | trava o item; se alguém foi mais rápido, aparece "Alguém chegou antes" |
+| **Desfazer** | libera o item; só aparece no aparelho de quem reservou |
 
-Salva em `public/fotos/` com o número do item: `1.jpg`, `2.jpg`... (ou `.png`,
-`.webp`) e roda `npm run seed` de novo. Ele atualiza os itens sem duplicar nem
-mexer nas reservas. Sem foto, o item aparece só com o texto.
+- Trocar os itens: edita a lista em [`scripts/seed.mjs`](scripts/seed.mjs) e roda `npm run seed` de novo. Não duplica nem mexe nas reservas.
+- Trocar as fotos: salva em [`public/fotos/`](public/fotos) com o número do item (`1.webp`, `2.webp`...; também vale `.jpg` e `.png`).
 
-## Teste que vale fazer
+## Arquitetura
 
-Abre em duas abas anônimas e tenta reservar o mesmo item ao mesmo tempo.
-Uma reserva, a outra recebe "alguém chegou antes". Se as duas passarem,
-o UPDATE condicional não está sendo usado.
+| Assunto | Como | Decisão |
+|---|---|---|
+| Surpresa | Duas tabelas: `itens`, sem nome, e `reservas`, que o site **não consegue ler** | [ADR 001](docs/adr/001-nomes-em-tabela-separada.md) |
+| Dois ao mesmo tempo | `reservar()` é um **`UPDATE` condicional** no banco: só o primeiro passa | [ADR 002](docs/adr/002-reserva-num-update-condicional.md) |
+| Identidade | Um token por aparelho, no `localStorage`; só ele desfaz a reserva | [ADR 003](docs/adr/003-identidade-sem-senha.md) |
+| Ao vivo | O Supabase Realtime avisa que `itens` mudou e a tela recarrega a lista | [`useItens.js`](src/hooks/useItens.js) |
+| Hospedagem | Página estática na Vercel; o navegador fala direto com o Supabase, sem servidor próprio | [`supabase.js`](src/lib/supabase.js) |
+
+**Limites deste desenho.** Foi pensado pra uma lista entre amigos, com uns 20 acessos ao mesmo tempo. O dono vê o que já foi reservado, só não vê por quem. Quem tem o link pode reservar, e até reservar tudo. Quem troca de aparelho não desfaz sozinho. Se a internet cair bem na hora de reservar e a pessoa tentar de novo, ela lê "Alguém chegou antes" mesmo que o item seja dela.
+
+### Repositório
+
+```
+src/
+  app/              a página e o visual
+  components/       linha da lista, card de reserva e confete
+  hooks/            lista de itens e atualização ao vivo
+  services/         único lugar que chama o Supabase
+  lib/              cliente do Supabase, localStorage e preço
+supabase/schema.sql tabelas, permissões e as funções reservar/desreservar
+scripts/            seed dos itens e imagens do README
+public/fotos/       uma foto por item
+tests/              unit, db e e2e
+docs/               decisões (ADRs) e imagens do README
+```
+
+As imagens deste README saem de [`docs/assets/`](docs/assets) com `npm run docs`.
+
+### Testes
+
+```sh
+npm test                                      # funções isoladas
+DATABASE_URL=postgres://... npm run test:db   # schema.sql num Postgres VAZIO
+npm run build && npm run test:e2e             # navegador, com Supabase simulado
+```
+
+O GitHub Actions roda os três a cada push.
+
+## Links
+
+- [Decisões (ADRs)](docs/adr/) · [Regras pro Claude Code](CLAUDE.md)
+- Organização do README inspirada no [lofi-lobby](https://github.com/YudiG12/lofi-lobby), do Yudi Ganeko

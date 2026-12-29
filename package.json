@@ -9,7 +9,8 @@
     "seed": "node scripts/seed.mjs",
     "test": "node --test tests/unit/*.test.js",
     "test:db": "node --test tests/db/schema.test.js",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "docs": "node scripts/render-docs.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",

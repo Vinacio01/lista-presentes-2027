@@ -92,9 +92,11 @@ export default function CardReserva({ item, onFechar, onMudou, token, nomeSalvo,
             <button className="ggo" onClick={reservar} disabled={enviando}>
               {enviando ? 'Reservando...' : 'Reservar pra mim'}
             </button>
-            <a className="gver" href={item.url} target="_blank" rel="noreferrer">
-              Só quero ver na loja
-            </a>
+            {item.url && (
+              <a className="gver" href={item.url} target="_blank" rel="noreferrer">
+                Só quero ver na loja
+              </a>
+            )}
             <button className="gback" onClick={onFechar}>Deixa eu pensar mais</button>
           </>
         )}
@@ -105,7 +107,9 @@ export default function CardReserva({ item, onFechar, onMudou, token, nomeSalvo,
             <p className="gmsg">Reservado. É teu.</p>
             <p className="gitem">{item.nome}</p>
             <p className="gwarn">Agora é só comprar. Ninguém mais consegue pegar esse.</p>
-            <a className="ggo" href={item.url} target="_blank" rel="noreferrer">Ir pra loja</a>
+            {item.url && (
+              <a className="ggo" href={item.url} target="_blank" rel="noreferrer">Ir pra loja</a>
+            )}
             <button className="gback" onClick={onFechar}>Fechar</button>
           </>
         )}

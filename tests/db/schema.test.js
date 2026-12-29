@@ -55,3 +55,10 @@ test('só quem reservou desfaz', async () => {
   assert.equal(await anon(`select desreservar('${id}','${T1}')`), 't');
   assert.equal(await psql('-c', 'select count(*) from reservas'), '0');
 });
+
+test('20 pessoas no mesmo item ao mesmo tempo: só uma passa', async () => {
+  const respostas = await Promise.all(Array.from({ length: 20 }, (_, i) =>
+    anon(`select reservar('${id}', 'Pessoa ${i}', gen_random_uuid())`)));
+  assert.equal(respostas.filter(r => r === 't').length, 1);
+  assert.equal(await psql('-c', 'select count(*) from reservas'), '1');
+});

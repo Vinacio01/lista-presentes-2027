@@ -1,6 +1,7 @@
 # Lista de presentes
 
-Next.js (App Router) + Supabase (PostgreSQL). Detalhes em `README.md`.
+Next.js (App Router) + Supabase (PostgreSQL). Visão geral em `README.md`,
+decisões em `docs/adr/`. Projeto pequeno, para uns 20 acessos simultâneos: prefira o simples.
 
 ## Camadas
 

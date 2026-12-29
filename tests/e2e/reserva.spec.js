@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
 // Supabase de mentira, em memoria, compartilhado entre os "aparelhos".
-function supabaseFalso() {
+function supabaseFalso(mudancas = {}) {
   const itens = [1, 2].map(n => ({
     id: 'id' + n, ordem: n, nome: 'Item ' + n, descricao: 'desc', preco: 19,
-    loja: 'Loja', url: 'https://example.com/' + n, foto: null, reservado_em: null
+    loja: 'Loja', url: 'https://example.com/' + n, foto: null, reservado_em: null, ...mudancas
   }));
   const tokens = {};
   const inscritos = []; // conexoes de tempo real abertas
@@ -110,4 +110,11 @@ test('a lista atualiza ao vivo sem tirar o foco do nome', async ({ browser }) =>
   await reservarPrimeiro(ana, 'Ana');
   await expect(bia.getByText('1 disponíveis de 2')).toBeVisible();
   await expect(campo).toBeFocused();
+});
+
+test('item sem link nem preço pode ser reservado', async ({ browser }) => {
+  const pagina = await supabaseFalso({ url: null, preco: null, loja: null }).abrir(browser);
+  await reservarPrimeiro(pagina, 'Ana');
+  await expect(pagina.getByText('Reservado. É teu.')).toBeVisible();
+  await expect(pagina.getByText(/loja/i)).toHaveCount(0);
 });
