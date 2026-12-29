@@ -3,9 +3,9 @@
 set -euo pipefail
 
 echo "==> Conferindo Node"
-command -v node >/dev/null || { echo "Node nao encontrado. Instala o Node 18+ e roda de novo."; exit 1; }
-node -e 'process.exit(parseInt(process.versions.node) >= 18 ? 0 : 1)' \
-  || { echo "Node 18 ou maior e necessario. Teu: $(node -v)"; exit 1; }
+command -v node >/dev/null || { echo "Node nao encontrado. Instala o Node 22+ e roda de novo."; exit 1; }
+node -e 'process.exit(parseInt(process.versions.node) >= 22 ? 0 : 1)' \
+  || { echo "Node 22 ou maior e necessario. Teu: $(node -v)"; exit 1; }
 echo "    Node $(node -v)"
 
 echo "==> Instalando dependencias"
