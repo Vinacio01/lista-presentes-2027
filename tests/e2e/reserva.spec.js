@@ -118,3 +118,16 @@ test('item sem link nem preço pode ser reservado', async ({ browser }) => {
   await expect(pagina.getByText('Reservado. É teu.')).toBeVisible();
   await expect(pagina.getByText(/loja/i)).toHaveCount(0);
 });
+
+test('o card do Pix só mostra a chave depois do toque, e copia', async ({ browser }) => {
+  const pagina = await supabaseFalso().abrir(browser);
+  await pagina.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await expect(pagina.getByText('pix@exemplo.com')).toHaveCount(0);
+  await pagina.getByRole('button', { name: 'Fazer Pix' }).click();
+  await expect(pagina.getByText('pix@exemplo.com')).toBeVisible();
+  await pagina.getByRole('button', { name: 'Copiar chave' }).click();
+  await expect(pagina.getByText('Chave copiada.')).toBeVisible();
+  expect(await pagina.evaluate(() => navigator.clipboard.readText())).toBe('pix@exemplo.com');
+  await pagina.keyboard.press('Escape');
+  await expect(pagina.getByText('pix@exemplo.com')).toHaveCount(0);
+});

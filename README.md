@@ -26,12 +26,13 @@ npm run dev    # abre em http://localhost:3000
 
 > **Quem cria o Supabase é um amigo de confiança, não o dono da lista.** Quem tem a conta ou a `service_role` consegue ler os nomes. O amigo roda o `supabase/schema.sql` e o seed, e passa pro dono só a URL e a chave `anon`.
 
-Pra publicar, importa o repositório na Vercel e cadastra só as duas primeiras variáveis:
+Pra publicar, importa o repositório na Vercel e cadastra só as variáveis `NEXT_PUBLIC_*`:
 
 | Variável | Onde |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | local e Vercel |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | local e Vercel |
+| `NEXT_PUBLIC_PIX_CHAVE` | local e Vercel; sem ela, o card do Pix não aparece |
 | `SUPABASE_SERVICE_ROLE_KEY` | **só local**, no computador do amigo |
 
 ## Como usar
@@ -41,6 +42,7 @@ Pra publicar, importa o repositório na Vercel e cadastra só as duas primeiras 
 | **Só quero ver na loja** | abre o anúncio, não reserva nada |
 | **Vou dar esse** | pede o primeiro nome (só na primeira vez) e a confirmação |
 | **Reservar pra mim** | trava o item; se alguém foi mais rápido, aparece "Alguém chegou antes" |
+| **Fazer Pix** | abre a chave Pix, com botão de copiar |
 | **Desfazer** | libera o item; só aparece no aparelho de quem reservou |
 
 - Trocar os itens: edita a lista em [`scripts/seed.mjs`](scripts/seed.mjs) e roda `npm run seed` de novo. Não duplica nem mexe nas reservas.
@@ -63,7 +65,7 @@ Pra publicar, importa o repositório na Vercel e cadastra só as duas primeiras 
 ```
 src/
   app/              a página e o visual
-  components/       linha da lista, card de reserva e confete
+  components/       linha da lista, card de reserva, card do Pix
   hooks/            lista de itens e atualização ao vivo
   services/         único lugar que chama o Supabase
   lib/              cliente do Supabase, localStorage e preço

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import CardPix from '../components/CardPix';
 import CardReserva from '../components/CardReserva';
 import ItemLinha from '../components/ItemLinha';
 import { useItens } from '../hooks/useItens.js';
@@ -29,6 +30,7 @@ export default function Home() {
   return (
     <main className="wrap">
       <header className="top">
+        <CardPix />
         <h1>Lista de presentes</h1>
         <p>Umas ideias, caso queiram. Sem obrigação nenhuma — é só pra ninguém ficar sem ideia.</p>
       </header>

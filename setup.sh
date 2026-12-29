@@ -44,7 +44,7 @@ URL e a chave anon.
 
 Pra publicar:
    vercel
-   No painel do Vercel, cadastra SO as duas variaveis NEXT_PUBLIC_*.
+   No painel do Vercel, cadastra SO as variaveis NEXT_PUBLIC_*.
    A service_role fica de fora. Ela ignora a RLS: no front, qualquer
    visitante conseguiria ler os nomes e apagar reservas.
 
