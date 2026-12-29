@@ -40,10 +40,10 @@ const ITENS = [
     descricao: 'Formato de controle retrô. Duas USB 2.0 e duas Type-C.',
     preco: 39.90, loja: 'Shopee',
     url: 'https://shopee.com.br/Adaptador-De-Interface-USB-Tipo-C-4-Em-1-HUB-De-Modelagem-De-Gamepad-Para-Controlador-De-Jogo-Computador-Laptop-PC-i.1470557002.42468067846' },
-  // sem link nem preco por enquanto: o site mostra so nome, descricao e foto
   { ordem: 6, nome: 'Chinelo Havaianas Brasil',
     descricao: 'Azul-marinho, com a bandeirinha. Tamanho 39.',
-    preco: null, loja: null, url: null }
+    preco: 37.99, loja: 'Amazon',
+    url: 'https://www.amazon.com.br/dp/B07F165T57?th=1&psc=1' }
 ];
 
 // foto do item 1 = public/fotos/1.jpg (ou .png, .webp)
