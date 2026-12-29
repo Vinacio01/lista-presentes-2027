@@ -1,0 +1,7 @@
+node_modules/
+.next/
+.vercel/
+
+# chaves: a service_role nunca pode ir pro git
+.env*
+!.env.local.example
