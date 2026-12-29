@@ -1,7 +1,9 @@
--- Imita o que o Supabase ja traz pronto. So para o banco descartavel do teste.
+-- Imita as permissoes que um projeto novo do Supabase ja traz (dez/2026).
+-- So para o banco descartavel do teste.
 create role anon;
 create role authenticated;
-grant usage on schema public to anon, authenticated;
-alter default privileges in schema public grant all on tables to anon, authenticated;
-alter default privileges in schema public grant execute on functions to anon, authenticated;
+create role service_role bypassrls;
+grant usage on schema public to anon, authenticated, service_role;
+alter default privileges in schema public
+  grant truncate, references, trigger on tables to anon, authenticated, service_role;
 create publication supabase_realtime;
