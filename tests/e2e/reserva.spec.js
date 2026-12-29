@@ -67,9 +67,16 @@ async function reservarPrimeiro(pagina, nome) {
   await pagina.getByRole('button', { name: 'Reservar pra mim' }).click();
 }
 
-test('o link da loja aparece sem pedir nome', async ({ browser }) => {
+test('o carrinho abre a loja direto, e o card de reserva não tem link', async ({ browser }) => {
   const pagina = await supabaseFalso().abrir(browser);
-  await expect(pagina.getByRole('link', { name: 'Só quero ver na loja' })).toHaveCount(2);
+  const carrinho = pagina.getByRole('link', { name: 'Ir à loja: Item 1' });
+  await expect(carrinho).toHaveAttribute('href', 'https://example.com/1');
+  await expect(carrinho).toHaveAttribute('target', '_blank');
+  await pagina.getByRole('button', { name: 'Vou dar esse' }).first().click();
+  await pagina.getByPlaceholder('Teu primeiro nome').fill('Ana');
+  await pagina.getByRole('button', { name: 'Continuar' }).click();
+  await expect(pagina.getByRole('button', { name: 'Reservar pra mim' })).toBeVisible();
+  await expect(pagina.getByRole('dialog').getByRole('link')).toHaveCount(0);
 });
 
 test('reservar, recarregar e desfazer', async ({ browser }) => {
@@ -82,10 +89,14 @@ test('reservar, recarregar e desfazer', async ({ browser }) => {
   const bia = await falso.abrir(browser);
   await expect(bia.getByText('Reservado', { exact: true })).toBeVisible();
   await expect(bia.getByRole('button', { name: 'Desfazer' })).toHaveCount(0);
+  // a linha fica cinza pra todo mundo, inclusive pra quem reservou
+  await expect(ana.locator('.row.tomado')).toHaveCount(1);
+  await expect(bia.locator('.row.tomado')).toHaveCount(1);
 
   ana.once('dialog', d => d.accept());
   await ana.getByRole('button', { name: 'Desfazer' }).click();
   await expect(ana.getByText('2 disponíveis de 2')).toBeVisible();
+  await expect(ana.locator('.row.tomado')).toHaveCount(0);
 });
 
 test('quem chega depois recebe o aviso', async ({ browser }) => {
@@ -119,6 +130,7 @@ test('item sem link nem preço pode ser reservado', async ({ browser }) => {
   await reservarPrimeiro(pagina, 'Ana');
   await expect(pagina.getByText('Reservado. É teu.')).toBeVisible();
   await expect(pagina.getByText(/loja/i)).toHaveCount(0);
+  await expect(pagina.getByRole('link', { name: /Item 1/ })).toHaveCount(0);
 });
 
 test('o card do Pix só mostra a chave depois do toque, e copia', async ({ browser }) => {
@@ -144,4 +156,17 @@ test('internet caiu na hora de reservar: tentar de novo confirma', async ({ brow
   await expect(ana.getByText('Reservado. É teu.')).toBeVisible();
   await ana.getByRole('button', { name: 'Fechar' }).click();
   await expect(ana.getByRole('button', { name: 'Desfazer' })).toBeVisible();
+});
+
+test('o tema segue o aparelho, troca no botão e fica salvo', async ({ browser }) => {
+  const pagina = await supabaseFalso().abrir(browser);
+  const html = pagina.locator('html');
+  await expect(html).toHaveAttribute('data-tema', 'claro');
+  await pagina.emulateMedia({ colorScheme: 'dark' });
+  await pagina.reload();
+  await expect(html).toHaveAttribute('data-tema', 'escuro');
+  await pagina.getByRole('switch', { name: 'Modo escuro' }).click();
+  await expect(html).toHaveAttribute('data-tema', 'claro');
+  await pagina.reload();
+  await expect(html).toHaveAttribute('data-tema', 'claro');
 });

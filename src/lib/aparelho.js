@@ -4,6 +4,20 @@ const CHAVE_NOME = 'presentes:nome';
 // Ids que este aparelho reservou. O site nao consegue ler o token no banco,
 // entao e por aqui que ele sabe onde mostrar o "Desfazer".
 const CHAVE_MEUS = 'presentes:meus';
+const CHAVE_TEMA = 'presentes:tema';
+
+// Roda no <head>, antes de pintar, pra pagina nao piscar no tema errado.
+// Sem escolha salva, segue o aparelho.
+export const SCRIPT_TEMA = `(function () {
+  var t = null;
+  try { t = localStorage.getItem('${CHAVE_TEMA}'); } catch (e) {}
+  if (t !== 'claro' && t !== 'escuro') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+  document.documentElement.dataset.tema = t;
+})();`;
+
+export function salvarTema(tema) {
+  localStorage.setItem(CHAVE_TEMA, tema);
+}
 
 export function meuToken() {
   if (typeof window === 'undefined') return null;

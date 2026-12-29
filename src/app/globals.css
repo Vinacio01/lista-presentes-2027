@@ -7,14 +7,12 @@
   --base:#ECEFE2; --b1:#C2D3A2; --b2:#E6DCBB; --b3:#D6C7A4; --b4:#ACC8B2;
   --font:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    color-scheme:dark;
-    --ink:#E7EEDA; --muted:#A2AF90; --accent:#A9C97B;
-    --glass:rgba(29,34,23,.56); --edge:rgba(255,255,255,.13); --sep:rgba(255,255,255,.11);
-    --tile:rgba(255,255,255,.10); --shadow:0 12px 36px rgba(0,0,0,.5);
-    --base:#0A0D07; --b1:#2C401B; --b2:#45421E; --b3:#3A3423; --b4:#1D3A29;
-  }
+:root[data-tema=escuro]{
+  color-scheme:dark;
+  --ink:#E7EEDA; --muted:#A2AF90; --accent:#A9C97B;
+  --glass:rgba(29,34,23,.56); --edge:rgba(255,255,255,.13); --sep:rgba(255,255,255,.11);
+  --tile:rgba(255,255,255,.10); --shadow:0 12px 36px rgba(0,0,0,.5);
+  --base:#0A0D07; --b1:#2C401B; --b2:#45421E; --b3:#3A3423; --b4:#1D3A29;
 }
 *{box-sizing:border-box}
 body{
@@ -30,7 +28,16 @@ body{
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .wrap{max-width:620px;margin:0 auto;padding:0 16px 48px}
-.top{padding:46px 6px 20px}
+.top{position:relative;padding:84px 6px 20px}
+.chave{position:absolute;top:10px;right:6px;width:150px;padding:0;border:0;border-radius:24px;background:none;
+  color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chave:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.chave svg,.btn-loja svg{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke:currentColor;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.trilho{fill:#C9CBC0}
+.morro{fill:#8FAE5E}
+[data-tema=escuro] .trilho{fill:#3F6B2F}
+[data-tema=escuro] .morro{fill:#24421A}
 .top h1{font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1.08;margin:0 0 8px}
 .top p{margin:0;color:var(--muted);font-size:15.5px;font-weight:500}
 .pix{float:right;position:relative;width:118px;height:78px;margin:2px 0 8px 14px;padding:0;overflow:hidden;
@@ -60,7 +67,6 @@ body{
 .list{overflow:hidden}
 .row{display:flex;align-items:center;gap:14px;padding:13px 15px 13px 0;margin-left:15px}
 .row + .row{border-top:1px solid var(--sep)}
-.row.tomado{opacity:.5}
 .thumb{flex:0 0 auto;width:64px;height:64px;border-radius:16px;background:var(--tile);
   border:1px solid var(--edge);object-fit:contain;padding:3px}
 .txt{flex:1 1 auto;min-width:0}
@@ -69,12 +75,20 @@ body{
 .line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .price{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .store{color:var(--muted);font-size:12.5px;font-weight:600}
-.btn-pegar{flex:0 0 auto;border:1px solid var(--accent);background:none;color:var(--accent);
+.btn-pegar{border:1px solid var(--accent);background:none;color:var(--accent);
   font:inherit;font-size:13px;font-weight:700;padding:9px 13px;border-radius:12px;cursor:pointer}
-.tag-tomado{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--muted)}
-.meu{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px}
-.ver-loja{color:var(--accent);font-size:12.5px;font-weight:700}
-.ver-loja:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.tag-tomado{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+/* Reservado: linha cinza, inativa. O "Desfazer" de quem reservou continua visivel. */
+.row.tomado{margin-left:0;padding-left:15px;background:rgba(120,120,128,.2)}
+.tomado .thumb,.tomado .txt{filter:grayscale(1);opacity:.5}
+.tomado .btn-loja{filter:grayscale(1);opacity:.75}
+.acoes{flex:0 0 auto;width:138px;display:flex;flex-direction:column;gap:7px}
+.btn-loja{display:block;padding:9px 9px 7px;border-radius:14px;background:var(--tile);border:1px solid var(--sep);color:var(--accent);
+  font-size:13px;font-weight:700;text-align:center;text-decoration:none}
+.btn-loja:hover{border-color:var(--accent)}
+.btn-loja svg{margin-bottom:5px}
+.papel{fill:var(--base)}
+.fita{stroke:var(--base)}
 
 .end{margin-top:32px;text-align:center;padding:22px 16px}
 .end p{font-size:17px;font-weight:700;margin:0}
@@ -97,13 +111,14 @@ body{
 .ggo{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--accent);
   color:var(--base);text-decoration:none;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer}
 .ggo[disabled]{opacity:.6;cursor:default}
-.gver{display:block;margin-top:10px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none}
 .gback{display:block;width:100%;margin-top:9px;padding:11px;border:0;background:none;
   color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.ggo:focus-visible,.gback:focus-visible,.gver:focus-visible,.btn-pegar:focus-visible,
+.ggo:focus-visible,.gback:focus-visible,.btn-loja:focus-visible,.btn-pegar:focus-visible,
 .ginput:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 .conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:24px}
 .conf i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;
   animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(460px) rotate(680deg)}}
+
+@media (max-width:430px){.row{gap:11px;padding-right:12px;margin-left:12px}.row.tomado{padding-left:12px}.thumb{width:56px;height:56px}.acoes{width:120px}}

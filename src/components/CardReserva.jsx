@@ -77,11 +77,6 @@ export default function CardReserva({ item, onFechar, onMudou, token, nomeSalvo,
           <button className="ggo" onClick={reservar} disabled={enviando}>
             {enviando ? 'Reservando...' : 'Reservar pra mim'}
           </button>
-          {item.url && (
-            <a className="gver" href={item.url} target="_blank" rel="noreferrer">
-              Só quero ver na loja
-            </a>
-          )}
           <button className="gback" onClick={onFechar}>Deixa eu pensar mais</button>
         </>
       )}

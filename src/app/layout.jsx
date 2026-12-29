@@ -1,3 +1,4 @@
+import { SCRIPT_TEMA } from '../lib/aparelho.js';
 import './globals.css';
 
 export const metadata = {
@@ -7,7 +8,10 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body>{children}</body>
     </html>
   );
