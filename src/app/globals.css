@@ -28,38 +28,16 @@ body{
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .wrap{max-width:620px;margin:0 auto;padding:0 16px 48px}
-.top{position:relative;padding:60px 6px 20px}
-.chave{position:absolute;top:12px;right:22px;width:66px;height:32px;padding:0;border:0;border-radius:16px;
-  background:rgba(120,120,128,.3);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.top{position:relative;padding:84px 6px 20px}
+.chave{position:absolute;top:10px;right:6px;width:150px;padding:0;border:0;border-radius:24px;background:none;
+  color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chave:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.chave svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-[data-tema=escuro] .chave{background:#4B8A35}
-.bolinha{position:absolute;top:3px;left:3px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;
-  background:#fff;color:#4D6A26;box-shadow:0 2px 6px rgba(0,0,0,.28)}
-.bolinha svg{width:15px;height:15px}
-.bolinha .sol{color:#C98A12}
-.lua,[data-tema=escuro] .sol{display:none}
-[data-tema=escuro] .lua{display:block}
-[data-tema=escuro] .bolinha{transform:translateX(34px)}
-/* Claro: empurrou pra esquerda e ficou a direita dela. Escuro: o contrario. */
-.empurra{position:absolute;top:3px;left:29px;width:19px;height:26px;transform:scaleX(-1)}
-.empurra circle{fill:currentColor}
-.empurra .corpo{stroke-width:3.2}
-[data-tema=escuro] .empurra{transform:translateX(-11px)}
-.pe{transform-origin:7px 17.5px}
-.mexeu .bolinha{animation:rola-claro .9s ease-in-out}
-.mexeu .empurra{animation:empurra-claro .9s ease-in-out}
-.mexeu .pe{animation:passo-claro .15s ease-in-out 6 alternate}
-[data-tema=escuro] .mexeu .bolinha{animation-name:rola-escuro}
-[data-tema=escuro] .mexeu .empurra{animation-name:empurra-escuro}
-[data-tema=escuro] .mexeu .pe{animation-name:passo-escuro}
-.mexeu .pe.outro{animation-direction:alternate-reverse}
-@keyframes rola-claro{0%,18%{transform:translateX(34px)}}
-@keyframes rola-escuro{0%,18%{transform:none}}
-@keyframes empurra-claro{0%{transform:translateX(42px) scaleX(-1);opacity:0}18%{transform:translateX(34px) scaleX(-1);opacity:1}}
-@keyframes empurra-escuro{0%{transform:translateX(-53px);opacity:0}18%{transform:translateX(-45px);opacity:1}}
-@keyframes passo-claro{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
-@keyframes passo-escuro{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
+.chave svg,.btn-loja svg{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke:currentColor;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.trilho{fill:#C9CBC0}
+.morro{fill:#8FAE5E}
+[data-tema=escuro] .trilho{fill:#3F6B2F}
+[data-tema=escuro] .morro{fill:#24421A}
 .top h1{font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1.08;margin:0 0 8px}
 .top p{margin:0;color:var(--muted);font-size:15.5px;font-weight:500}
 .pix{float:right;position:relative;width:118px;height:78px;margin:2px 0 8px 14px;padding:0;overflow:hidden;
@@ -108,21 +86,9 @@ body{
 .btn-loja{display:block;padding:9px 9px 7px;border-radius:14px;background:var(--tile);border:1px solid var(--sep);color:var(--accent);
   font-size:13px;font-weight:700;text-align:center;text-decoration:none}
 .btn-loja:hover{border-color:var(--accent)}
-.btn-loja svg{display:block;width:100%;height:auto;margin-bottom:5px;fill:none;stroke:currentColor;stroke-width:1.9;
-  stroke-linecap:round;stroke-linejoin:round}
-.btn-loja .cheio{fill:currentColor}
-.btn-loja .corpo{stroke-width:3.4}
-.btn-loja .chao{opacity:.35}
-/* Anda ate a loja ao abrir a pagina e de novo ao passar o mouse. */
-.andando{transform:translateX(16px);animation:andar 2.6s ease-out}
-.perna{transform-origin:14px 21.5px;animation:passo .32s ease-in-out 8 alternate}
-.perna.outra{animation-direction:alternate-reverse}
-.btn-loja:hover .andando{animation-name:andar-de-novo}
-.btn-loja:hover .perna{animation-name:passo-de-novo}
-@keyframes andar{from{transform:none}}
-@keyframes andar-de-novo{from{transform:none}}
-@keyframes passo{from{transform:rotate(12deg)}to{transform:rotate(-14deg)}}
-@keyframes passo-de-novo{from{transform:rotate(12deg)}to{transform:rotate(-14deg)}}
+.btn-loja svg{margin-bottom:5px}
+.papel{fill:var(--base)}
+.fita{stroke:var(--base)}
 
 .end{margin-top:32px;text-align:center;padding:22px 16px}
 .end p{font-size:17px;font-weight:700;margin:0}

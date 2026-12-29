@@ -165,7 +165,7 @@ test('o tema segue o aparelho, troca no botão e fica salvo', async ({ browser }
   await pagina.emulateMedia({ colorScheme: 'dark' });
   await pagina.reload();
   await expect(html).toHaveAttribute('data-tema', 'escuro');
-  await pagina.getByRole('button', { name: 'Trocar entre modo claro e escuro' }).click();
+  await pagina.getByRole('switch', { name: 'Modo escuro' }).click();
   await expect(html).toHaveAttribute('data-tema', 'claro');
   await pagina.reload();
   await expect(html).toHaveAttribute('data-tema', 'claro');
