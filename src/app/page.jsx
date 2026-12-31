@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import AvisoPreco from '../components/AvisoPreco';
 import BotaoTema from '../components/BotaoTema';
 import CardPix from '../components/CardPix';
 import CardReserva from '../components/CardReserva';
@@ -72,6 +73,8 @@ export default function Home() {
         <p>Obrigado, de verdade.</p>
         <small>Aceito abraço também, mas os presentes duram mais.</small>
       </footer>
+
+      <AvisoPreco />
 
       {alvo && (
         <CardReserva

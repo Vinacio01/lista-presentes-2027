@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { ITENS } from '../../scripts/itens.mjs';
 
+async function fecharAviso(pagina) {
+  await expect(pagina.locator('.aviso')).toBeVisible();
+  await pagina.keyboard.press('Escape'); // o clique esperaria a etiqueta parar de balancar
+  await expect(pagina.locator('.aviso')).toHaveCount(0);
+}
+
 // Supabase de mentira, em memoria, compartilhado entre os "aparelhos".
 function supabaseFalso(mudancas = {}) {
   const itens = [1, 2].map(n => ({
@@ -55,6 +61,7 @@ function supabaseFalso(mudancas = {}) {
     const pagina = await contexto.newPage();
     await pagina.goto('/');
     await expect(pagina.getByText('Item 1')).toBeVisible();
+    await fecharAviso(pagina);
     return pagina;
   }
 
@@ -86,6 +93,7 @@ test('reservar, recarregar e desfazer', async ({ browser }) => {
   await reservarPrimeiro(ana, 'Ana');
   await ana.getByRole('button', { name: 'Fechar' }).click();
   await ana.reload();
+  await fecharAviso(ana);
 
   const bia = await falso.abrir(browser);
   await expect(bia.getByText('Reservado', { exact: true })).toBeVisible();
@@ -165,10 +173,12 @@ test('o tema segue o aparelho, troca no botão e fica salvo', async ({ browser }
   await expect(html).toHaveAttribute('data-tema', 'claro');
   await pagina.emulateMedia({ colorScheme: 'dark' });
   await pagina.reload();
+  await fecharAviso(pagina);
   await expect(html).toHaveAttribute('data-tema', 'escuro');
   await pagina.getByRole('switch', { name: 'Modo escuro' }).click();
   await expect(html).toHaveAttribute('data-tema', 'claro');
   await pagina.reload();
+  await fecharAviso(pagina);
   await expect(html).toHaveAttribute('data-tema', 'claro');
 });
 
@@ -180,5 +190,18 @@ test('a lista já vem pronta na página, e só libera a reserva depois de confer
   await expect(pagina.locator('.row')).toHaveCount(ITENS.length);
   await expect(pagina.getByRole('button', { name: 'Vou dar esse' })).toHaveCount(0);
   await expect(pagina.getByRole('button', { name: 'Conferindo…' }).first()).toBeDisabled();
+  await contexto.close();
+});
+
+test('o aviso de preço aparece ao abrir e some sozinho em 5 segundos', async ({ browser }) => {
+  const contexto = await browser.newContext();
+  await contexto.route(/supabase\.co/, () => {});
+  const pagina = await contexto.newPage();
+  await pagina.goto('/');
+  const aviso = pagina.locator('.aviso');
+  await expect(aviso).toContainText('Confere o preço na loja');
+  await pagina.waitForTimeout(3500);
+  await expect(aviso).toBeVisible();
+  await expect(aviso).toHaveCount(0, { timeout: 3500 });
   await contexto.close();
 });
