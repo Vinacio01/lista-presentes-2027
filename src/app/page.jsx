@@ -49,7 +49,7 @@ export default function Home() {
       </div>
 
       <p className="hdr">
-        {carregando ? 'carregando' : `${itens.filter(i => !i.reservado_em).length} disponíveis de ${itens.length}`}
+        {carregando ? 'conferindo o que está livre' : `${itens.filter(i => !i.reservado_em).length} disponíveis de ${itens.length}`}
       </p>
 
       {erro && <p className="erro">Não consegui carregar a lista: {erro}</p>}
@@ -59,7 +59,7 @@ export default function Home() {
       <div className="list glass">
         {itens.map(item => (
           <ItemLinha
-            key={item.id}
+            key={item.ordem}
             item={item}
             meu={Boolean(item.reservado_em) && meus.includes(item.id)}
             onPegar={setAlvo}

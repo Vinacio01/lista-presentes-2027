@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { ITENS } from '../../scripts/itens.mjs';
 
 // Supabase de mentira, em memoria, compartilhado entre os "aparelhos".
 function supabaseFalso(mudancas = {}) {
@@ -169,4 +170,15 @@ test('o tema segue o aparelho, troca no botão e fica salvo', async ({ browser }
   await expect(html).toHaveAttribute('data-tema', 'claro');
   await pagina.reload();
   await expect(html).toHaveAttribute('data-tema', 'claro');
+});
+
+test('a lista já vem pronta na página, e só libera a reserva depois de conferir', async ({ browser }) => {
+  const contexto = await browser.newContext();
+  await contexto.route(/supabase\.co/, () => {}); // o banco nunca responde
+  const pagina = await contexto.newPage();
+  await pagina.goto('/');
+  await expect(pagina.locator('.row')).toHaveCount(ITENS.length);
+  await expect(pagina.getByRole('button', { name: 'Vou dar esse' })).toHaveCount(0);
+  await expect(pagina.getByRole('button', { name: 'Conferindo…' }).first()).toBeDisabled();
+  await contexto.close();
 });

@@ -1,13 +1,13 @@
 // Demonstracao publica: imita o cliente do Supabase com uma lista guardada
 // so no navegador de quem visita. Nao fala com banco nenhum.
-import { ITENS } from '../../scripts/itens.mjs';
+import { listaPronta } from './lista.js';
 
 export const DEMO = process.env.NEXT_PUBLIC_DEMO === '1';
 
 const CHAVE = 'presentes-demo:reservas'; // { [id]: { em, token } }
 const OUTRA_PESSOA = { em: '2027-01-01T00:00:00Z', token: 'outra-pessoa' };
 
-export function criarDemo(guarda = localStorage, base = process.env.NEXT_PUBLIC_BASE ?? '') {
+export function criarDemo(guarda = localStorage, base) {
   const ouvintes = new Set();
 
   function reservas() {
@@ -38,9 +38,8 @@ export function criarDemo(guarda = localStorage, base = process.env.NEXT_PUBLIC_
 
   function listar() {
     const r = reservas();
-    return ITENS.map(item => ({
-      ...item, id: String(item.ordem), foto: `${base}/fotos/${item.ordem}.webp`,
-      reservado_em: r[item.ordem]?.em ?? null
+    return listaPronta(base).map(item => ({
+      ...item, id: String(item.ordem), reservado_em: r[item.ordem]?.em ?? null
     }));
   }
 
