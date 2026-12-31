@@ -20,7 +20,9 @@ export default function ItemLinha({ item, meu, onPegar, onDesfazer }) {
       </div>
       <div className="acoes">
         {!item.reservado_em && (
-          <button className="btn-pegar" onClick={() => onPegar(item)}>Vou dar esse</button>
+          <button className="btn-pegar" disabled={!item.id} onClick={() => onPegar(item)}>
+            {item.id ? 'Vou dar esse' : 'Conferindo…'}
+          </button>
         )}
         {meu && (
           <>

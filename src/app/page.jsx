@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import AvisoPreco from '../components/AvisoPreco';
 import BotaoTema from '../components/BotaoTema';
 import CardPix from '../components/CardPix';
 import CardReserva from '../components/CardReserva';
@@ -49,7 +50,7 @@ export default function Home() {
       </div>
 
       <p className="hdr">
-        {carregando ? 'carregando' : `${itens.filter(i => !i.reservado_em).length} disponíveis de ${itens.length}`}
+        {carregando ? 'conferindo o que está livre' : `${itens.filter(i => !i.reservado_em).length} disponíveis de ${itens.length}`}
       </p>
 
       {erro && <p className="erro">Não consegui carregar a lista: {erro}</p>}
@@ -59,7 +60,7 @@ export default function Home() {
       <div className="list glass">
         {itens.map(item => (
           <ItemLinha
-            key={item.id}
+            key={item.ordem}
             item={item}
             meu={Boolean(item.reservado_em) && meus.includes(item.id)}
             onPegar={setAlvo}
@@ -72,6 +73,8 @@ export default function Home() {
         <p>Obrigado, de verdade.</p>
         <small>Aceito abraço também, mas os presentes duram mais.</small>
       </footer>
+
+      <AvisoPreco />
 
       {alvo && (
         <CardReserva
