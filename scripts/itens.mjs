@@ -27,5 +27,13 @@ export const ITENS = [
   { ordem: 7, nome: 'Pacote de adesivos',
     descricao: 'Pra colar no notebook. Modelo e quantidade são por tua conta.',
     preco: 22.90, loja: 'TikTok Shop',
-    url: 'https://vt.tiktok.com/ZS9mSCUwC3pxs-xQ5iQ/' }
+    url: 'https://vt.tiktok.com/ZS9mSCUwC3pxs-xQ5iQ/' },
+  { ordem: 8, nome: 'Cabo espiralado pra teclado',
+    descricao: 'Branco, com conector de metal no meio. USB numa ponta, USB-C na outra.',
+    preco: 37.61, loja: 'AliExpress',
+    url: 'https://pt.aliexpress.com/item/1005008498427863.html' },
+  { ordem: 9, nome: 'Luminária de mesa',
+    descricao: 'Base verde redonda e cúpula de vidro.',
+    preco: 80.39, loja: 'AliExpress',
+    url: 'https://pt.aliexpress.com/item/1005013847439036.html' }
 ];
