@@ -133,13 +133,11 @@ body{
 .sai .fundo{animation:clareia 1.5s both}
 .puxa{position:relative;width:min(330px,100%)}
 .sai .puxa{animation:puxa 1.5s both}
-.mao{position:absolute;z-index:2;left:50%;bottom:calc(100% - 2px);width:90px;height:800px;margin-left:-45px;
-  stroke:#2B3A1C;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;animation:desce .5s cubic-bezier(.2,.8,.3,1) both}
-.manga{fill:#6F8F45}
-.punho{fill:#4D6A26}
-.luva{fill:#FFF8EA}
+.mao{position:absolute;z-index:2;left:50%;bottom:calc(100% + 4px);width:150px;height:880px;margin-left:-75px;
+  fill:none;stroke-linejoin:round;stroke-linecap:round;animation:desce .5s cubic-bezier(.2,.8,.3,1) both}
 .pendura{position:relative;transform-origin:50% -60px;
   animation:cai .7s cubic-bezier(.2,1.3,.4,1),balanca 2.2s ease-in-out .7s infinite}
+.sai .pendura{animation:endireita .4s ease-out}
 .pendura::before{content:"";position:absolute;z-index:1;left:50%;bottom:calc(100% - 34px);width:3px;height:60vh;
   margin-left:-1.5px;background:#a8504c}
 .etiqueta{position:relative;padding:70px 22px 12px;border-radius:0 0 22px 22px;background:rgba(255,176,172,.86);
@@ -162,6 +160,7 @@ body{
   font-weight:600;cursor:pointer}
 .etiqueta button:focus-visible{outline:2px solid #5c1515;outline-offset:-4px;border-radius:12px}
 @keyframes surge{from{opacity:0}}
+@keyframes endireita{from{transform:var(--giro,none)}}
 @keyframes clareia{0%,48%{opacity:1}100%{opacity:0}}
 @keyframes desce{from{transform:translateY(-70vh)}}
 @keyframes puxa{0%,34%{transform:none;animation-timing-function:ease-out}48%{transform:translateY(16px);animation-timing-function:cubic-bezier(.6,0,.9,.5)}

@@ -1,42 +1,36 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatarPreco } from '../lib/formato.js';
 import { listaPronta } from '../lib/lista.js';
+import Mao from './Mao';
 
 const DURACAO = 5000; // igual ao tempo das animacoes em globals.css
 const SAIDA = 1500; // a mao desce, agarra o barbante e puxa
 const MOSTRA = [1, 4, 9, 6]; // itens que passam na etiqueta
-
-// Punho fechado no barbante, com a manga subindo pra fora da tela.
-function Mao() {
-  return (
-    <svg className="mao" viewBox="0 0 90 800" aria-hidden="true">
-      <path className="manga" d="M27 -10V704H63V-10Z" />
-      <rect className="punho" x="21" y="700" width="48" height="16" rx="6" />
-      <path className="luva" d="M29 716H61Q74 724 73 742V772Q72 792 54 792H36Q20 792 20 774V738Q20 724 29 716Z" />
-      {[728, 743, 758, 773].map(y => (
-        <rect key={y} className="luva" x="14" y={y} width={y === 773 ? 40 : 46} height="16" rx="8" />
-      ))}
-      <path className="luva" d="M72 734Q62 722 50 728L36 738Q30 745 38 750Q45 752 53 746L62 752" />
-    </svg>
-  );
-}
 
 /** Etiqueta que cai na frente da tela ao abrir e, no fim, e puxada pra cima. */
 export default function AvisoPreco() {
   const [fase, setFase] = useState(null); // null | 'aberto' | 'saindo'
   const itens = listaPronta().filter(i => MOSTRA.includes(i.ordem))
     .sort((a, b) => MOSTRA.indexOf(a.ordem) - MOSTRA.indexOf(b.ordem));
-  const fechar = () => setFase('saindo');
+  const pendura = useRef(null);
+
+  function fechar() {
+    // Guarda a inclinacao do momento, pra etiqueta endireitar sem dar um pulo.
+    const el = pendura.current;
+    if (el) el.style.setProperty('--giro', getComputedStyle(el).transform);
+    setFase('saindo');
+  }
 
   // So depois de a pagina ligar, para o relogio e a animacao andarem juntos.
   useEffect(() => { setFase('aberto'); }, []);
 
   useEffect(() => {
     if (!fase) return;
-    const relogio = setTimeout(() => setFase(fase === 'aberto' ? 'saindo' : null),
-      fase === 'aberto' ? DURACAO : SAIDA);
+    const relogio = fase === 'aberto'
+      ? setTimeout(fechar, DURACAO)
+      : setTimeout(() => setFase(null), SAIDA);
     const esc = e => { if (e.key === 'Escape') fechar(); };
     document.addEventListener('keydown', esc);
     return () => { clearTimeout(relogio); document.removeEventListener('keydown', esc); };
@@ -47,7 +41,7 @@ export default function AvisoPreco() {
     <div className={'aviso' + (fase === 'saindo' ? ' sai' : '')} role="status" onClick={fechar}>
       <div className="fundo" />
       <div className="puxa">
-        <div className="pendura">
+        <div className="pendura" ref={pendura}>
           {fase === 'saindo' && <Mao />}
           <div className="etiqueta">
             <div className="lado">
