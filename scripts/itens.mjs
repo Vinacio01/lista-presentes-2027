@@ -22,7 +22,7 @@ export const ITENS = [
     url: 'https://shopee.com.br/Adaptador-De-Interface-USB-Tipo-C-4-Em-1-HUB-De-Modelagem-De-Gamepad-Para-Controlador-De-Jogo-Computador-Laptop-PC-i.1470557002.42468067846' },
   { ordem: 6, nome: 'Chinelo Havaianas Brasil',
     descricao: 'Azul-marinho, com a bandeirinha. Tamanho 39.',
-    preco: 37.99, loja: 'Amazon',
+    preco: 39.90, loja: 'Amazon',
     url: 'https://www.amazon.com.br/dp/B07F165T57?th=1&psc=1' },
   { ordem: 7, nome: 'Pacote de adesivos',
     descricao: 'Pra colar no notebook. Modelo e quantidade são por tua conta.',
