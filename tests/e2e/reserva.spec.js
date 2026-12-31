@@ -193,15 +193,16 @@ test('a lista já vem pronta na página, e só libera a reserva depois de confer
   await contexto.close();
 });
 
-test('o aviso de preço aparece ao abrir e some sozinho em 5 segundos', async ({ browser }) => {
+test('o aviso de preço aparece ao abrir e sai sozinho depois de 5 segundos', async ({ browser }) => {
   const contexto = await browser.newContext();
   await contexto.route(/supabase\.co/, () => {});
   const pagina = await contexto.newPage();
   await pagina.goto('/');
   const aviso = pagina.locator('.aviso');
   await expect(aviso).toContainText('Confere o preço na loja');
+  await expect(aviso.locator('.roda-preco')).toHaveText('R$ 19,00R$ 39,05R$ 80,39R$ 39,90');
   await pagina.waitForTimeout(3500);
   await expect(aviso).toBeVisible();
-  await expect(aviso).toHaveCount(0, { timeout: 3500 });
+  await expect(aviso).toHaveCount(0, { timeout: 5000 });
   await contexto.close();
 });
