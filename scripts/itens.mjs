@@ -35,5 +35,9 @@ export const ITENS = [
   { ordem: 9, nome: 'Luminária de mesa',
     descricao: 'Base verde redonda e cúpula de vidro.',
     preco: 80.39, loja: 'AliExpress',
-    url: 'https://pt.aliexpress.com/item/1005013847439036.html' }
+    url: 'https://pt.aliexpress.com/item/1005013847439036.html' },
+  { ordem: 10, nome: 'Porta-erva argentino',
+    descricao: 'Modelo saquinho, verde, com zíper. Cabe uns 500 g de erva.',
+    preco: 38.70, loja: 'PresenTchê',
+    url: 'https://www.presentche.com.br/produtos/porta-erva-argentino-sintetico-modelo-saquinho/?variant=1648475043' }
 ];
